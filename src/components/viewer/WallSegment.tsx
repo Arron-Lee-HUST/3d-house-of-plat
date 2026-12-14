@@ -1,4 +1,5 @@
 import type {PlanOpening, PlanPoint} from "../../data/floor-plans";
+import {surfaceTexture} from "./surface-textures";
 
 interface Props {
   id: string;
@@ -42,7 +43,7 @@ export default function WallSegment({id,start,end,height,thickness,openings,colo
     <group position={midpoint} rotation={[0,angle,0]} name={id}>
       {pieces.map((piece)=><mesh key={piece.key} position={[(piece.from+piece.to)/2-length/2,(piece.bottom+piece.top)/2,0]} castShadow receiveShadow>
         <boxGeometry args={[piece.to-piece.from,piece.top-piece.bottom,thickness]}/>
-        <meshStandardMaterial color={color} roughness={0.86} transparent={cutaway} opacity={cutaway?0.3:1} depthWrite={!cutaway}/>
+        <meshStandardMaterial color={color} map={surfaceTexture("plaster")} bumpMap={surfaceTexture("plaster")} bumpScale={0.012} roughness={0.92} transparent={cutaway} opacity={cutaway?0.3:1} depthWrite={!cutaway}/>
       </mesh>)}
       {attached.filter((opening)=>opening.kind==="window").map((opening)=>(
         <group key={opening.id} position={[opening.t-length/2,opening.sillHeight+opening.height/2,0]}>
