@@ -1,6 +1,6 @@
 import {useMemo} from "react";
 import * as THREE from "three";
-import {floorPlans} from "../../data/floor-plans";
+import {floorPlans, interiorWallSegments} from "../../data/floor-plans";
 import {getFloorSpec, modelSpec} from "../../data/model-spec";
 import type {FloorId} from "../../state/viewer-store";
 
@@ -73,6 +73,20 @@ export default function ArchitecturalShell({floorId, visible, exploded, cutaway,
             name={room.id}
           >
             <meshBasicMaterial color={selected ? "#e3a84d" : "#79a9b8"} transparent opacity={selected ? 0.58 : 0.14} side={THREE.DoubleSide} depthWrite={false} />
+          </mesh>
+        );
+      })}
+      {interiorWallSegments.filter((segment) => segment.floorId === floorId).map((segment) => {
+        const dx = segment.end.x - segment.start.x;
+        const dz = segment.end.z - segment.start.z;
+        const length = Math.hypot(dx, dz);
+        return (
+          <mesh key={segment.id}
+            position={[(segment.start.x + segment.end.x) / 2, segment.height / 2, (segment.start.z + segment.end.z) / 2]}
+            rotation={[0, -Math.atan2(dz, dx), 0]}
+            castShadow receiveShadow name={segment.id}>
+            <boxGeometry args={[length, segment.height, segment.thickness]} />
+            <meshStandardMaterial color="#d8d1c4" roughness={0.88} transparent={cutaway} opacity={cutaway ? 0.3 : 1} depthWrite={!cutaway} />
           </mesh>
         );
       })}
