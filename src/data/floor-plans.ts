@@ -138,10 +138,9 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
   floor.rooms.forEach((room)=>{
     room.polygon.forEach((start,index)=>{
       const end=room.polygon[(index+1)%room.polygon.length];
-      // F1 foyer is a circulation hub, not an enclosed room: keep all of its
-      // internal boundaries open to the stair, living room, tea room and dining area.
-      // Keep the kitchen and dining area connected, and provide one doorway from
-      // that combined area into the foyer through their shared diagonal boundary.
+      // The foyer remains open to the stair and circulation routes. Its boundaries
+      // to the living room and tea room are full-height walls with centered openings
+      // occupying half of each wall run. Kitchen and dining remain fully connected.
       const isF1 = floor.id === "F1";
       const foyerBoundary = isF1 && room.id === "F1-entry";
       const bedroomToStairOpening = isF1 && room.id === "F1-bedroom"
@@ -153,12 +152,12 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
         && Math.abs(end.z - fromPlanPixel(0,294).z) < 0.03;
       // Adjacent rooms also contribute the same shared edge. Suppress those
       // duplicate-side segments so the foyer stays physically open on both sides.
-      const foyerToLivingOpening = isF1 && room.id === "F1-living"
+      const foyerToLivingWallRun = isF1 && room.id === "F1-living"
         && Math.abs(start.x - fromPlanPixel(753,0).x) < 0.03
         && Math.abs(end.x - fromPlanPixel(753,0).x) < 0.03
         && Math.min(start.z,end.z) >= fromPlanPixel(0,469).z - 0.03
         && Math.max(start.z,end.z) <= fromPlanPixel(0,630).z + 0.03;
-      const foyerToTeaOpening = isF1 && room.id === "F1-tea"
+      const foyerToTeaWallRun = isF1 && room.id === "F1-tea"
         && Math.abs(start.x - fromPlanPixel(654,0).x) < 0.03
         && Math.abs(end.x - fromPlanPixel(654,0).x) < 0.03
         && Math.min(start.z,end.z) >= fromPlanPixel(0,469).z - 0.03
@@ -169,7 +168,7 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
         && Math.max(start.z,end.z) >= fromPlanPixel(0,393).z - 0.03
         && Math.min(start.z,end.z) <= fromPlanPixel(0,469).z + 0.03;
       if(foyerBoundary || bedroomToStairOpening || kitchenDiningBoundary
-        || foyerToLivingOpening || foyerToTeaOpening || foyerToStairOpening
+        || foyerToLivingWallRun || foyerToTeaWallRun || foyerToStairOpening
         || Math.hypot(end.x-start.x,end.z-start.z)<0.12
         || sameOuterEdge(start,end,floor.outline)) return;
       const p1=`${start.x.toFixed(2)},${start.z.toFixed(2)}`;
@@ -181,11 +180,20 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
     });
   });
   if(floor.id==="F1") {
-    // Low knee walls create semi-open thresholds between the foyer and adjacent rooms.
-    result.push(
-      {id:"F1-foyer-living-half-wall",floorId:"F1",start:fromPlanPixel(753,500),end:fromPlanPixel(753,550),thickness:0.12,height:1.18,evidence:"ESTIMATED"},
-      {id:"F1-foyer-tea-half-wall",floorId:"F1",start:fromPlanPixel(654,500),end:fromPlanPixel(654,550),thickness:0.12,height:1.18,evidence:"ESTIMATED"},
-    );
+    // Full-height partitions flank a centered opening that occupies half of each
+    // foyer-to-room boundary. The opening remains unobstructed (no door leaf).
+    const openingStartY = 469 + (630 - 469) * 0.25;
+    const openingEndY = 469 + (630 - 469) * 0.75;
+    for (const [id, x] of [["living",753],["tea",654]] as const) {
+      const wallStart = fromPlanPixel(x,469);
+      const openingStart = fromPlanPixel(x,openingStartY);
+      const openingEnd = fromPlanPixel(x,openingEndY);
+      const wallEnd = fromPlanPixel(x,630);
+      result.push(
+        {id:`F1-foyer-${id}-wall-a`,floorId:"F1",start:wallStart,end:openingStart,thickness:0.12,height:2.6,evidence:"ESTIMATED"},
+        {id:`F1-foyer-${id}-wall-b`,floorId:"F1",start:openingEnd,end:wallEnd,thickness:0.12,height:2.6,evidence:"ESTIMATED"},
+      );
+    }
   }
   return result;
 });
