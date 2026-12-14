@@ -5,35 +5,44 @@ import * as THREE from "three";
 import type {OrbitControls as OrbitControlsImpl} from "three-stdlib";
 import ArchitecturalShell from "./ArchitecturalShell";
 import {floors} from "../../data/building";
+import {allRooms} from "../../data/floor-plans";
+import {getFloorSpec} from "../../data/model-spec";
 import {useViewerStore} from "../../state/viewer-store";
 
 function CameraController() {
   const controls = useRef<OrbitControlsImpl>(null);
   const preset = useViewerStore((state) => state.cameraPreset);
   const autoRotate = useViewerStore((state) => state.autoRotate);
+  const selectedRoomId = useViewerStore((state) => state.selectedRoomId);
   const {camera} = useThree();
 
   useEffect(() => {
     if (!controls.current) return;
-    const target = new THREE.Vector3(0, 3.4, 0);
-    const positions = {
-      default: new THREE.Vector3(17, 12, 20),
-      front: new THREE.Vector3(0, 5.5, 23),
-      side: new THREE.Vector3(23, 5.5, 0),
-      top: new THREE.Vector3(0, 27, 0.01),
+    const room = allRooms.find((item) => item.id === selectedRoomId);
+    const floor = room ? getFloorSpec(room.floorId) : null;
+    const target = room && floor
+      ? new THREE.Vector3(room.center.x, floor.baseElevation + 1.1, room.center.z)
+      : new THREE.Vector3(0, 3.4, 0);
+    const offsets = {
+      default: new THREE.Vector3(13, 9, 14),
+      front: new THREE.Vector3(0, 5.5, 18),
+      side: new THREE.Vector3(18, 5.5, 0),
+      top: new THREE.Vector3(0, 22, 0.01),
     };
-    camera.position.copy(positions[preset]);
+    camera.position.copy(target.clone().add(offsets[preset]));
     controls.current.target.copy(target);
     controls.current.update();
-  }, [camera, preset]);
+  }, [camera, preset, selectedRoomId]);
 
-  return <OrbitControls ref={controls} makeDefault autoRotate={autoRotate} autoRotateSpeed={0.65} enableDamping dampingFactor={0.08} minDistance={7} maxDistance={48} maxPolarAngle={Math.PI * 0.49} />;
+  return <OrbitControls ref={controls} makeDefault autoRotate={autoRotate} autoRotateSpeed={0.65} enableDamping dampingFactor={0.08} minDistance={3} maxDistance={48} maxPolarAngle={Math.PI * 0.49} />;
 }
 
 export default function BuildingPreview() {
   const visible = useViewerStore((state) => state.visibleFloors);
   const exploded = useViewerStore((state) => state.exploded);
   const cutaway = useViewerStore((state) => state.cutaway);
+  const selectedRoomId = useViewerStore((state) => state.selectedRoomId);
+  const selectRoom = useViewerStore((state) => state.selectRoom);
 
   return (
     <>
@@ -44,13 +53,10 @@ export default function BuildingPreview() {
       <Environment preset="city" />
       <group>
         {floors.map((floor) => (
-          <ArchitecturalShell
-            key={floor.id}
-            floorId={floor.id}
-            visible={visible[floor.id]}
-            exploded={exploded}
-            cutaway={cutaway}
-          />
+          <ArchitecturalShell key={floor.id} floorId={floor.id}
+            visible={visible[floor.id]} exploded={exploded} cutaway={cutaway}
+            selectedRoomId={selectedRoomId}
+            onSelectRoom={(roomId) => selectRoom(roomId, floor.id)} />
         ))}
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.02, 0]} receiveShadow>
