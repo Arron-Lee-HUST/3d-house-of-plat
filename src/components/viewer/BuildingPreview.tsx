@@ -76,7 +76,7 @@ export default function BuildingPreview({onPerformance}:PreviewProps) {
       <fog attach="fog" args={["#e9edf0", 30, 75]} />
       <ambientLight intensity={0.72} />
       <PerformanceProbe onPerformance={onPerformance}/>
-      <directionalLight position={[12, 20, 14]} intensity={2.0} castShadow shadow-mapSize={[2048, 2048]} />
+      <directionalLight position={[12, 20, 14]} intensity={2.0} castShadow shadow-mapSize={[1024, 1024]} />
       <Environment preset="city" />
       <group>
         {floors.map((floor) => (
