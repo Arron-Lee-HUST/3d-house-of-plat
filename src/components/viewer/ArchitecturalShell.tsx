@@ -2,6 +2,7 @@ import {useMemo} from "react";
 import * as THREE from "three";
 import {floorPlans, interiorWallSegments, planOpenings} from "../../data/floor-plans";
 import WallSegment from "./WallSegment";
+import Staircase from "./Staircase";
 import {getFloorSpec, modelSpec} from "../../data/model-spec";
 import type {FloorId} from "../../state/viewer-store";
 
@@ -57,6 +58,7 @@ export default function ArchitecturalShell({floorId, visible, exploded, cutaway,
       <mesh geometry={shapeGeometry} position={[0, slab, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow name={`${floorId}_FLOOR_PLATE`}>
         <primitive object={slabMaterial} attach="material" />
       </mesh>
+      <Staircase floorId={floorId} baseElevation={0} topElevation={wallHeight} visible={visible} cutaway={cutaway} />
       {plan.rooms.map((room, index) => {
         const selected = selectedRoomId === room.id;
         return (
