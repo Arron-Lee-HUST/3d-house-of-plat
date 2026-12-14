@@ -149,7 +149,25 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
         && (room.id === "F1-kitchen" || room.id === "F1-dining")
         && Math.abs(start.z - fromPlanPixel(0,294).z) < 0.03
         && Math.abs(end.z - fromPlanPixel(0,294).z) < 0.03;
+      // Adjacent rooms also contribute the same shared edge. Suppress those
+      // duplicate-side segments so the foyer stays physically open on both sides.
+      const foyerToLivingOpening = isF1 && room.id === "F1-living"
+        && Math.abs(start.x - fromPlanPixel(753,0).x) < 0.03
+        && Math.abs(end.x - fromPlanPixel(753,0).x) < 0.03
+        && Math.min(start.z,end.z) >= fromPlanPixel(0,469).z - 0.03
+        && Math.max(start.z,end.z) <= fromPlanPixel(0,630).z + 0.03;
+      const foyerToTeaOpening = isF1 && room.id === "F1-tea"
+        && Math.abs(start.x - fromPlanPixel(654,0).x) < 0.03
+        && Math.abs(end.x - fromPlanPixel(654,0).x) < 0.03
+        && Math.min(start.z,end.z) >= fromPlanPixel(0,469).z - 0.03
+        && Math.max(start.z,end.z) <= fromPlanPixel(0,630).z + 0.03;
+      const foyerToStairOpening = isF1 && room.id === "F1-stair"
+        && Math.abs(start.x - fromPlanPixel(654,0).x) < 0.03
+        && Math.abs(end.x - fromPlanPixel(654,0).x) < 0.03
+        && Math.max(start.z,end.z) >= fromPlanPixel(0,393).z - 0.03
+        && Math.min(start.z,end.z) <= fromPlanPixel(0,469).z + 0.03;
       if(foyerBoundary || bedroomToStairOpening || kitchenDiningBoundary
+        || foyerToLivingOpening || foyerToTeaOpening || foyerToStairOpening
         || Math.hypot(end.x-start.x,end.z-start.z)<0.12
         || sameOuterEdge(start,end,floor.outline)) return;
       const p1=`${start.x.toFixed(2)},${start.z.toFixed(2)}`;
