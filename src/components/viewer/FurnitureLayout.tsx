@@ -41,14 +41,6 @@ function Table({x,z,width=1.35,depth=0.78}:{x:number;z:number;width?:number;dept
     </group>)}
   </group>;
 }
-function Counter({x,z}:{x:number;z:number}) {
-  return <group position={[x,0,z]}>
-    <mesh position={[0,0.48,0]}><boxGeometry args={[2.0,0.92,0.58]}/><meshStandardMaterial color="#b9b7af" roughness={0.82}/></mesh>
-    <mesh position={[0,0.97,0]}><boxGeometry args={[2.05,0.08,0.62]}/><meshStandardMaterial color="#777f80" roughness={0.55}/></mesh>
-    <mesh position={[-0.48,1.025,0]}><boxGeometry args={[0.48,0.025,0.36]}/><meshStandardMaterial color="#aeb8b8" metalness={0.35} roughness={0.3}/></mesh>
-    <mesh position={[0.52,1.035,0]}><cylinderGeometry args={[0.13,0.13,0.025,20]}/><meshStandardMaterial color="#454b4d" metalness={0.25}/></mesh>
-  </group>;
-}
 function Desk({x,z}:{x:number;z:number}) {
   return <group position={[x,0,z]}>
     <mesh position={[0,0.76,0]}><boxGeometry args={[1.25,0.1,0.62]}/><meshStandardMaterial color="#866b50" roughness={0.8}/></mesh>
