@@ -27,7 +27,7 @@ export const modelSpec = {
   },
   axisSpans: {
     x: { value: 11.7, unit: "m", evidence: "DRAWING", source: "PDF 第4–8页，1–6轴尺寸链合计11700mm" } satisfies ModelDimension,
-    z: { value: 13.5, unit: "m", evidence: "DRAWING", source: "PDF 第4–7页平面图纵向尺寸链，采用13500mm作为可视化基准", note: "第13页剖面A–F尺寸链合计13600mm；差异保留，尚未确认两者端点关系" } satisfies ModelDimension,
+    z: { value: 13.6, unit: "m", evidence: "DRAWING", source: "PDF 第13页剖面A–F尺寸链，用户确认采用较大的13600mm作为可视化基准", note: "第4–7页平面图尺寸链为13500mm；两者端点关系仍待设计方确认，模型采用较大值仅为可视化决策" } satisfies ModelDimension,
   },
   provisionalGeometry: {
     exteriorWallThickness: { value: 0.2, unit: "m", evidence: "ESTIMATED", source: "结构占位参数", note: "非施工图确认值，收到墙厚标注核验后替换" } satisfies ModelDimension,
@@ -40,7 +40,7 @@ export const modelSpec = {
     { id: "F3", label: "三层", baseElevation: 6.3, topElevation: 9.5, areaM2: 108.06, sourcePage: 7 },
   ] satisfies FloorModelSpec[],
   unresolved: [
-    "平面图纵向尺寸链13500mm与剖面A–F尺寸链13600mm的端点关系",
+    "平面图13500mm与剖面A–F 13600mm尺寸链的端点关系（模型暂采用13600mm）",
     "屋顶最高点标高12.000m与12.500m的对应位置",
     "外墙、内墙、楼板厚度及结构面/完成面定义",
     "各层实际外轮廓和退台关系，不能用轴网包络代替施工轮廓",
