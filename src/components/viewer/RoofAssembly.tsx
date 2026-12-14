@@ -5,8 +5,9 @@ interface Props { visible:boolean; exploded:boolean }
 
 /**
  * Simplified hipped roof mass traced from roof plan (PDF p.7) and elevations (pp.8-11).
- * The selected visualization baseline uses the larger 12.500m roof peak.
- * This is a single provisional mass, not a resolved set of intersecting roof planes.
+ * The overall visualization envelope uses the larger 12.500m roof peak.
+ * A local ridge is intentionally retained at 12.000m to express differing roof-zone heights shown across elevations.
+ * This is still a simplified provisional mass, not a resolved set of intersecting roof planes.
  */
 export default function RoofAssembly({visible,exploded}:Props) {
   const geometry=useMemo(()=>{
