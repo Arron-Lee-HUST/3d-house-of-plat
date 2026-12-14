@@ -74,10 +74,10 @@ export default function BuildingPreview({onPerformance}:PreviewProps) {
     <>
       <color attach="background" args={["#e9edf0"]} />
       <fog attach="fog" args={["#e9edf0", 30, 75]} />
-      <ambientLight intensity={0.72} />
+      <hemisphereLight args={["#dce9f2", "#786b5e", 0.72]} />
       <PerformanceProbe onPerformance={onPerformance}/>
-      <directionalLight position={[12, 20, 14]} intensity={2.0} castShadow shadow-mapSize={[1024, 1024]} />
-      <Environment files="/hdri/potsdamer_platz_2k.hdr" />
+      <directionalLight position={[12, 20, 14]} intensity={1.25} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.00015} />
+      <Environment files="/hdri/potsdamer_platz_2k.hdr" environmentIntensity={0.9} background={false} />
       <group>
         {floors.filter((floor) => floor.id !== "B1").map((floor) => (
           <ArchitecturalShell key={floor.id} floorId={floor.id}

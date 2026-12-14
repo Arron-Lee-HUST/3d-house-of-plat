@@ -80,3 +80,14 @@
 - 代码层已加入运行时指标和 WebGL fallback，并做了 DPR/阴影贴图的保守优化。
 - 尚未在真实桌面设备上执行上述测试；当前不能宣称显存占用、FPS 或浏览器兼容性已经通过验收。
 - Environment preset="city" 保持原样，按用户计划后续手动替换为本地 HDRI；本阶段不修改环境贴图来源。
+
+
+## HDRI 与材质真实感增强（2026-12-14）
+
+- 环境光源使用仓库本地 `public/hdri/potsdamer_platz_2k.hdr`，Drei Environment 设置 `background=false`，只参与环境照明和反射，不把 HDRI 全景直接当作场景背景。
+- 环境光强设为 0.9；使用半球光作为天空/地面填充光，方向光作为主光，避免原先环境填充与方向光叠加过强导致表面发白。
+- Canvas 使用 ACES Filmic tone mapping，改善高亮区域压缩和材质明暗过渡。
+- 新增 `surface-textures.ts`：浏览器端生成可平铺的程序化屋面瓦片、抹灰墙面、混凝土、石材和木纹纹理；屋面三角面补充 UV，叠加 bump map 形成微表面起伏。
+- 墙体、楼板、石材装饰和屋面接入 PBR map/bumpMap；玻璃保持独立物理材质，不叠加不适用的漫反射纹理。
+- 这些程序纹理用于提升近景细节，不等同于实物扫描纹理。若要达到高保真材质，需要后续补充同一材质的 albedo / roughness / normal / displacement 贴图组，并对照现场照片校准尺度、色彩与粗糙度。
+- 2K HDRI 和程序纹理会增加显存占用；需在目标设备检查 FPS、纹理内存、移动端表现和首屏加载时间。

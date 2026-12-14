@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import {surfaceTexture} from "./surface-textures";
 
 interface Props { visible:boolean; exploded?:boolean }
 
@@ -11,8 +12,8 @@ function Pilaster({x,z,side=false}:{x:number;z:number;side?:boolean}) {
   const base=[0.48,0.28,0.5] as const;
   const cap=[0.48,0.24,0.5] as const;
   return <group position={[x,0,z]} rotation={[0,side?Math.PI/2:0,0]} name="ESTIMATED_PILASTER">
-    <mesh position={[0,shaft[1]/2+0.28,0]} castShadow receiveShadow><boxGeometry args={shaft}/><meshStandardMaterial color={stone} roughness={0.86}/></mesh>
-    <mesh position={[0,0.16,0]} castShadow><boxGeometry args={base}/><meshStandardMaterial color={shadow} roughness={0.88}/></mesh>
+    <mesh position={[0,shaft[1]/2+0.28,0]} castShadow receiveShadow><boxGeometry args={shaft}/><meshStandardMaterial color={stone} map={surfaceTexture("stone")} bumpMap={surfaceTexture("stone")} bumpScale={0.018} roughness={0.88}/></mesh>
+    <mesh position={[0,0.16,0]} castShadow><boxGeometry args={base}/><meshStandardMaterial color={shadow} map={surfaceTexture("stone")} bumpMap={surfaceTexture("stone")} bumpScale={0.016} roughness={0.9}/></mesh>
     {[3.3,6.3,9.35].map((y)=><group key={y} position={[0,y,0]}>
       <mesh castShadow><boxGeometry args={cap}/><meshStandardMaterial color={shadow} roughness={0.86}/></mesh>
       <mesh position={[0,0.16,0]}><boxGeometry args={[0.38,0.08,0.4]}/><meshStandardMaterial color={stone} roughness={0.86}/></mesh>
@@ -31,7 +32,7 @@ function WindowBay({position,rotation=0,width=1.42,height=1.38}:{position:[numbe
   const rail=0.075,depth=0.1;
   return <group position={position} rotation={[0,rotation,0]} name="ESTIMATED_FACADE_WINDOW_BAY">
     <mesh position={[0,0,0]}><boxGeometry args={[width-rail*2,height-rail*2,0.035]}/><meshStandardMaterial color={glass} roughness={0.28} metalness={0.08} transparent opacity={0.72}/></mesh>
-    <mesh position={[0,height/2-rail/2,0]}><boxGeometry args={[width,rail,depth]}/><meshStandardMaterial color={stone}/></mesh>
+    <mesh position={[0,height/2-rail/2,0]}><boxGeometry args={[width,rail,depth]}/><meshStandardMaterial color={stone} map={surfaceTexture("stone")} roughness={0.84}/></mesh>
     <mesh position={[0,-height/2+rail/2,0]}><boxGeometry args={[width,rail,depth]}/><meshStandardMaterial color={stone}/></mesh>
     {[-width/2+rail/2,width/2-rail/2].map(x=><mesh key={x} position={[x,0,0]}><boxGeometry args={[rail,height,depth]}/><meshStandardMaterial color={stone}/></mesh>)}
     <mesh position={[0,0,depth/2]}><boxGeometry args={[0.055,height-rail*2,depth*0.65]}/><meshStandardMaterial color={shadow}/></mesh>
