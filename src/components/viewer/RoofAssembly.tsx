@@ -15,7 +15,7 @@ function RoofRidge({start,end,radius=0.055}:{start:[number,number,number];end:[n
 }
 
 /**
- * Simplified hipped roof mass traced from roof plan (PDF p.7) and elevations (pp.8-11).
+ * Simplified hipped roof mass traced from roof plan (PDF p.8) and elevations (pp.9-12).
  * The overall visualization envelope uses the larger 12.500m roof peak.
  * A local ridge is intentionally retained at 12.000m to express differing roof-zone heights shown across elevations.
  * This is still a simplified provisional mass, not a resolved set of intersecting roof planes.
@@ -53,8 +53,8 @@ export default function RoofAssembly({visible,exploded}:Props) {
       <RoofRidge start={[-0.25,12.5,6.8]} end={[3.35,12.0,6.8]} radius={0.07}/>
       <RoofRidge start={[-4.35,9.5,-0.42]} end={[-0.25,12.5,6.8]} radius={0.05}/>
       <RoofRidge start={[7.45,9.5,-0.42]} end={[3.35,12.0,6.8]} radius={0.05}/>
-      <RoofRidge start={[-4.35,9.5,14.02]} end={[-1.8,12.5,6.8]} radius={0.05}/>
-      <RoofRidge start={[7.45,9.5,14.02]} end={[1.8,12.0,6.8]} radius={0.05}/>
+      <RoofRidge start={[-4.35,9.5,14.02]} end={[-0.25,12.5,6.8]} radius={0.05}/>
+      <RoofRidge start={[7.45,9.5,14.02]} end={[3.35,12.0,6.8]} radius={0.05}/>
     </group>
   );
 }
