@@ -27,7 +27,7 @@ export default function App(){
  const selectRoom=useViewerStore(s=>s.selectRoom);
  const selectedRoom=allRooms.find(r=>r.id===selectedRoomId);
  return <main className="app-shell">
-  <header className="topbar"><div className="brand"><div className="brand-mark"><Home size={19}/></div><div><strong>3D HOUSE</strong><span>ARCHITECTURE VISUALIZER</span></div></div><div className="topbar-meta"><span className="status-dot"/> V2.2 · 图纸基准已确认</div></header>
+  <header className="topbar"><div className="brand"><div className="brand-mark"><Home size={19}/></div><div><strong>3D HOUSE</strong><span>ARCHITECTURE VISUALIZER</span></div></div><div className="topbar-meta"><span className="status-dot"/> V2.3 · 模型核验增强</div></header>
   <div className="workspace">
    <aside className="sidebar">
     <section className="panel-section"><div className="section-heading"><Layers3 size={16}/><span>楼层管理</span></div><p className="muted-copy">选择要展示的楼层</p>
