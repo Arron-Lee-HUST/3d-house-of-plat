@@ -136,7 +136,12 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
   floor.rooms.forEach((room)=>{
     room.polygon.forEach((start,index)=>{
       const end=room.polygon[(index+1)%room.polygon.length];
-      if(Math.hypot(end.x-start.x,end.z-start.z)<0.12 || sameOuterEdge(start,end,floor.outline)) return;
+      // The south edge of the F1 foyer is intentionally open: the main entrance
+      // is on the outer facade and must connect directly into the foyer.
+      const foyerSouthEdge = floor.id === "F1" && room.id === "F1-entry"
+        && Math.abs(start.z - fromPlanPixel(0,630).z) < 0.03
+        && Math.abs(end.z - fromPlanPixel(0,630).z) < 0.03;
+      if(foyerSouthEdge || Math.hypot(end.x-start.x,end.z-start.z)<0.12 || sameOuterEdge(start,end,floor.outline)) return;
       const p1=`${start.x.toFixed(2)},${start.z.toFixed(2)}`;
       const p2=`${end.x.toFixed(2)},${end.z.toFixed(2)}`;
       const key=[p1,p2].sort().join("|");
