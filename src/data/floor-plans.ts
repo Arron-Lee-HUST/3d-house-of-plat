@@ -238,7 +238,7 @@ export const planOpenings: PlanOpening[] = [
   {id:"F2-door-closet",floorId:"F2",kind:"door",center:fromPlanPixel(704,458),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"衣帽间入口，按门扇符号估算"},
   // Third-floor bedrooms and ancillary rooms connect to the stair-side circulation zone.
   {id:"F3-door-bedroom-nw",floorId:"F3",kind:"door",center:fromPlanPixel(596,378),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西北卧室面向楼梯通道的出入口"},
-  {id:"F3-door-bedroom-ne",floorId:"F3",kind:"door",center:fromPlanPixel(815,393),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北卧室面向楼梯通道的出入口"},
+  {id:"F3-door-bedroom-ne",floorId:"F3",kind:"door",center:fromPlanPixel(780,393),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北卧室面向楼梯通道的出入口（避开书房边界）"},
   {id:"F3-door-bedroom-sw",floorId:"F3",kind:"door",center:fromPlanPixel(596,520),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南卧室面向楼梯通道的出入口"},
   {id:"F3-door-closet",floorId:"F3",kind:"door",center:fromPlanPixel(710,469),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层衣帽间面向楼梯通道的出入口"},
   {id:"F3-door-balcony",floorId:"F3",kind:"door",center:fromPlanPixel(768,530),width:1.0,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层由衣帽间/公共通道进入露台的出入口"},
