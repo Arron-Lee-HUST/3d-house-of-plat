@@ -4,6 +4,7 @@ import {ContactShadows, Environment, Grid, OrbitControls, PointerLockControls} f
 import * as THREE from "three";
 import type {OrbitControls as OrbitControlsImpl} from "three-stdlib";
 import ArchitecturalShell from "./ArchitecturalShell";
+import RoofAssembly from "./RoofAssembly";
 import {floors} from "../../data/building";
 import {allRooms} from "../../data/floor-plans";
 import {getFloorSpec} from "../../data/model-spec";
@@ -65,6 +66,7 @@ export default function BuildingPreview() {
             selectedRoomId={selectedRoomId}
             onSelectRoom={(roomId) => selectRoom(roomId, floor.id)} />
         ))}
+        <RoofAssembly visible={visible.F3} exploded={exploded} />
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.02, 0]} receiveShadow>
         <planeGeometry args={[100, 100]} />
