@@ -225,7 +225,6 @@ export const planOpenings: PlanOpening[] = [
   {id:"F1-door-bath",floorId:"F1",kind:"door",center:fromPlanPixel(753,430),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"公卫门，按门扇符号估算"},
   {id:"F1-door-dining-foyer",floorId:"F1",kind:"door",center:fromPlanPixel(753,343),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"由餐厅进入门厅的通行门洞；厨房经开放式餐厅进入门厅"},
   {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
-undefined
   // Stair-side circulation enters each ensuite first; the existing ensuite doors then lead into bedrooms.
   {id:"F2-bath-entry-nw",floorId:"F2",kind:"door",center:fromPlanPixel(679,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层楼梯公共通道进入西北套卫，再由套卫进入卧室"},
   {id:"F2-bath-entry-ne",floorId:"F2",kind:"door",center:fromPlanPixel(728,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层楼梯公共通道进入东北套卫，再由套卫进入卧室"},
