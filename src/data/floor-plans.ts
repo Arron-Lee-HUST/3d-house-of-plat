@@ -140,8 +140,8 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
       const end=room.polygon[(index+1)%room.polygon.length];
       // F1 foyer is a circulation hub, not an enclosed room: keep all of its
       // internal boundaries open to the stair, living room, tea room and dining area.
-      // Continue the route to the bedroom through the stair zone and to the kitchen
-      // through the dining zone by opening those two adjoining partitions as well.
+      // Keep the kitchen and dining area connected, and provide one doorway from
+      // that combined area into the foyer through their shared diagonal boundary.
       const isF1 = floor.id === "F1";
       const foyerBoundary = isF1 && room.id === "F1-entry";
       const bedroomToStairOpening = isF1 && room.id === "F1-bedroom"
@@ -209,7 +209,7 @@ export interface PlanOpening {
 export const planOpenings: PlanOpening[] = [
   {id:"F1-main-entrance",floorId:"F1",kind:"door",center:{x:1.35,z:13.15},width:1.72,height:2.32,sillHeight:0,evidence:"ESTIMATED",note:"一层最外侧南向入口，门洞位于门厅外墙边界；进门后进入门厅，位置按PDF第5页入口及门廊关系校正，门洞宽度仍需复核"},
   {id:"F1-door-bedroom",floorId:"F1",kind:"door",center:fromPlanPixel(654,350),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"卧室门，按门扇符号估算"},
-  {id:"F1-door-dining",floorId:"F1",kind:"door",center:fromPlanPixel(700,411.5),width:0.9,height:2.12,sillHeight:0,evidence:"ESTIMATED",note:"门厅进入餐厅的室内门，按调整后的连接墙段估算"},
+  {id:"F1-door-dining",floorId:"F1",kind:"door",center:fromPlanPixel(726.5,411.5),width:0.9,height:2.12,sillHeight:0,evidence:"ESTIMATED",note:"厨房与餐厅保持连通，作为整体仅通过此门进入门厅；门洞位于餐厅与门厅的共用斜墙段"},
   {id:"F1-door-bath",floorId:"F1",kind:"door",center:fromPlanPixel(753,430),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"公卫门，按门扇符号估算"},
   {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
   {id:"F2-ensuite-door-nw",floorId:"F2",kind:"door",center:fromPlanPixel(654,300),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卧室进入独立内卫的通道门"},
