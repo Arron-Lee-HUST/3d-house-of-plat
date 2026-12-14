@@ -97,3 +97,42 @@ export const floorPlans: Record<FloorId, FloorPlanGeometry> = {
 };
 
 export const allRooms = Object.values(floorPlans).flatMap((floor) => floor.rooms);
+
+export interface InteriorWallSegment {
+  id: string;
+  floorId: FloorId;
+  start: PlanPoint;
+  end: PlanPoint;
+  thickness: number;
+  height: number;
+  evidence: GeometryEvidence;
+}
+const pointSegmentDistance = (p: PlanPoint, a: PlanPoint, b: PlanPoint) => {
+  const dx=b.x-a.x, dz=b.z-a.z;
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));
+  return Math.hypot(p.x-(a.x+t*dx),p.z-(a.z+t*dz));
+};
+const sameOuterEdge = (a:PlanPoint,b:PlanPoint,outline:PlanPoint[]) => {
+  const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2};
+  return outline.some((p,i)=>{
+    const q=outline[(i+1)%outline.length];
+    return pointSegmentDistance(a,p,q)<0.045 && pointSegmentDistance(b,p,q)<0.045 && pointSegmentDistance(mid,p,q)<0.035;
+  });
+};
+export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPlans).flatMap((floor)=>{
+  const seen=new Set<string>();
+  const result:InteriorWallSegment[]=[];
+  floor.rooms.forEach((room)=>{
+    room.polygon.forEach((start,index)=>{
+      const end=room.polygon[(index+1)%room.polygon.length];
+      if(Math.hypot(end.x-start.x,end.z-start.z)<0.12 || sameOuterEdge(start,end,floor.outline)) return;
+      const p1=`${start.x.toFixed(2)},${start.z.toFixed(2)}`;
+      const p2=`${end.x.toFixed(2)},${end.z.toFixed(2)}`;
+      const key=[p1,p2].sort().join("|");
+      if(seen.has(key)) return;
+      seen.add(key);
+      result.push({id:`${floor.id}-partition-${result.length}`,floorId:floor.id,start,end,thickness:0.12,height:2.6,evidence:"ESTIMATED"});
+    });
+  });
+  return result;
+});
