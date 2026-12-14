@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-interface Props { visible:boolean; exploded:boolean }
+interface Props { visible:boolean }
 
 const stone="#d9d0c2";
 const shadow="#b7aa98";
