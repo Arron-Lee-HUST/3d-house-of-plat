@@ -44,11 +44,8 @@ export default function RoofAssembly({visible,exploded}:Props) {
   const westFront:Point3=[west,e,front],eastFront:Point3=[east,e,front];
   const westRear:Point3=[west,e,rear],eastRear:Point3=[east,e,rear];
   const westMid:Point3=[west,e,midZ],eastMid:Point3=[east,e,midZ];
-  const ridgeWest:Point3=[west,e,midZ],ridgeEast:Point3=[east,e,midZ];
   const northWest:Point3=[west,e,front],northEast:Point3=[east,e,front];
-  const southWest:Point3=[west,e,rear],southEast:Point3=[east,e,rear];
   const highWest:Point3=[west,highRidge,midZ],highEast:Point3=[east,highRidge,midZ];
-  const lowWest:Point3=[west,lowRidge,midZ],lowEast:Point3=[east,lowRidge,midZ];
   return <group position={[0,lift,0]} name="ROOF_ASSEMBLY_DRAWING_REGISTERED_ESTIMATED">
     <group name="ROOF_ZONE_NORTH_12M">
       <RoofFacet name="ROOF_NORTH_WEST_PLANE" vertices={[northWest,westMid,northRidgeEnd]}/>
