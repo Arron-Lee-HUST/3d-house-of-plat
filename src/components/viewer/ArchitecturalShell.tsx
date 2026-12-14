@@ -1,6 +1,7 @@
 import {useMemo} from "react";
 import * as THREE from "three";
-import {floorPlans, interiorWallSegments} from "../../data/floor-plans";
+import {floorPlans, interiorWallSegments, planOpenings} from "../../data/floor-plans";
+import WallSegment from "./WallSegment";
 import {getFloorSpec, modelSpec} from "../../data/model-spec";
 import type {FloorId} from "../../state/viewer-store";
 
@@ -43,11 +44,6 @@ export default function ArchitecturalShell({floorId, visible, exploded, cutaway,
     return new THREE.ShapeGeometry(shape);
   }), [plan]);
 
-  const wallMaterial = useMemo(() => new THREE.MeshStandardMaterial({
-    color: floorId === "B1" ? "#a6a9a7" : "#e7e2d8",
-    roughness: 0.84, transparent: cutaway, opacity: cutaway ? 0.22 : 1,
-    depthWrite: !cutaway, side: THREE.DoubleSide,
-  }), [floorId, cutaway]);
   const slabMaterial = useMemo(() => new THREE.MeshStandardMaterial({
     color: floorId === "B1" ? "#858d90" : "#c9c4ba",
     roughness: 0.9, transparent: cutaway, opacity: cutaway ? 0.28 : 1,
@@ -76,34 +72,19 @@ export default function ArchitecturalShell({floorId, visible, exploded, cutaway,
           </mesh>
         );
       })}
-      {interiorWallSegments.filter((segment) => segment.floorId === floorId).map((segment) => {
-        const dx = segment.end.x - segment.start.x;
-        const dz = segment.end.z - segment.start.z;
-        const length = Math.hypot(dx, dz);
-        return (
-          <mesh key={segment.id}
-            position={[(segment.start.x + segment.end.x) / 2, segment.height / 2, (segment.start.z + segment.end.z) / 2]}
-            rotation={[0, -Math.atan2(dz, dx), 0]}
-            castShadow receiveShadow name={segment.id}>
-            <boxGeometry args={[length, segment.height, segment.thickness]} />
-            <meshStandardMaterial color="#d8d1c4" roughness={0.88} transparent={cutaway} opacity={cutaway ? 0.3 : 1} depthWrite={!cutaway} />
-          </mesh>
-        );
-      })}
+      {interiorWallSegments.filter((segment) => segment.floorId === floorId).map((segment) => (
+        <WallSegment key={segment.id} id={segment.id} start={segment.start} end={segment.end}
+          height={segment.height} thickness={segment.thickness}
+          openings={planOpenings.filter((opening) => opening.floorId === floorId)}
+          color="#d8d1c4" cutaway={cutaway} />
+      ))}
       {plan.outline.map((point, index) => {
         const next = plan.outline[(index + 1) % plan.outline.length];
-        const dx = next.x - point.x;
-        const dz = next.z - point.z;
-        const length = Math.hypot(dx, dz);
-        const angle = -Math.atan2(dz, dx);
-        return (
-          <mesh key={`${floorId}_PERIMETER_${index}`}
-            position={[(point.x + next.x) / 2, wallHeight / 2, (point.z + next.z) / 2]}
-            rotation={[0, angle, 0]} castShadow receiveShadow name={`${floorId}_PERIMETER_WALL_${index}`}>
-            <boxGeometry args={[length + 0.006, wallHeight, wall]} />
-            <primitive object={wallMaterial} attach="material" />
-          </mesh>
-        );
+        return <WallSegment key={floorId + "_PERIMETER_" + index}
+          id={floorId + "_PERIMETER_WALL_" + index} start={point} end={next}
+          height={wallHeight} thickness={wall}
+          openings={planOpenings.filter((opening) => opening.floorId === floorId)}
+          color={floorId === "B1" ? "#a6a9a7" : "#e7e2d8"} cutaway={cutaway} />;
       })}
       <mesh geometry={shapeGeometry} position={[0, wallHeight + slab * 0.5, 0]} rotation={[-Math.PI / 2, 0, 0]} name={`${floorId}_TOP_REFERENCE`}>
         <meshBasicMaterial color="#8f9899" transparent opacity={cutaway ? 0.08 : 0.035} side={THREE.DoubleSide} />
