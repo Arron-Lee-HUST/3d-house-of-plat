@@ -138,3 +138,32 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
   });
   return result;
 });
+
+export interface PlanOpening {
+  id: string;
+  floorId: FloorId;
+  kind: "door" | "window";
+  center: PlanPoint;
+  width: number;
+  height: number;
+  sillHeight: number;
+  evidence: GeometryEvidence;
+  note: string;
+}
+/**
+ * First-pass opening locations read from door swings/window symbols on the raster plans.
+ * Widths/heights are visual estimates until the door/window schedule or dimensioned details
+ * can be cross-checked. The openings are deliberately limited to clearly legible examples.
+ */
+export const planOpenings: PlanOpening[] = [
+  {id:"F1-door-bedroom",floorId:"F1",kind:"door",center:fromPlanPixel(654,350),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"卧室门，按门扇符号估算"},
+  {id:"F1-door-bath",floorId:"F1",kind:"door",center:fromPlanPixel(753,430),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"公卫门，按门扇符号估算"},
+  {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
+  {id:"F2-door-study",floorId:"F2",kind:"door",center:fromPlanPixel(800,425),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
+  {id:"F2-door-closet",floorId:"F2",kind:"door",center:fromPlanPixel(704,458),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"衣帽间入口，按门扇符号估算"},
+  {id:"F3-door-study",floorId:"F3",kind:"door",center:fromPlanPixel(800,430),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
+  {id:"F1-window-north",floorId:"F1",kind:"window",center:fromPlanPixel(596,241),width:1.55,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗台高度和窗宽待立面核验"},
+  {id:"F1-window-east",floorId:"F1",kind:"window",center:fromPlanPixel(878,548),width:1.5,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"东侧窗，窗台高度和窗宽待立面核验"},
+  {id:"F2-window-north",floorId:"F2",kind:"window",center:fromPlanPixel(815,231),width:1.6,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗型待立面核验"},
+  {id:"F3-window-north",floorId:"F3",kind:"window",center:fromPlanPixel(815,241),width:1.6,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗型待立面核验"},
+];
