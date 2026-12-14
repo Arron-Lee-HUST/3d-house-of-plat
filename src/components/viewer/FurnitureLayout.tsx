@@ -1,7 +1,7 @@
 import {floorPlans} from "../../data/floor-plans";
 import type {FloorId} from "../../state/viewer-store";
 
-interface Props { floorId:FloorId; visible:boolean; cutaway:boolean }
+interface Props { floorId:FloorId; visible:boolean }
 
 function Bed({x,z}:{x:number;z:number}) {
   return <group position={[x,0,z]}>
@@ -46,7 +46,7 @@ function BathFixtures({x,z}:{x:number;z:number}) {
     <mesh position={[0.42,0.46,0.12]}><cylinderGeometry args={[0.24,0.24,0.08,20]}/><meshStandardMaterial color="#e7e6e0" roughness={0.3}/></mesh>
   </group>;
 }
-export default function FurnitureLayout({floorId,visible,cutaway}:Props) {
+export default function FurnitureLayout({floorId,visible}:Props) {
   if(!visible) return null;
   const rooms=floorPlans[floorId].rooms;
   return <group name={floorId+"_FURNITURE"}>
