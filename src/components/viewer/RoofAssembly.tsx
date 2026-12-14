@@ -1,5 +1,6 @@
 import {useMemo} from "react";
 import * as THREE from "three";
+import {surfaceTexture} from "./surface-textures";
 
 interface Props { visible:boolean; exploded:boolean }
 type Point3=[number,number,number];
@@ -8,18 +9,19 @@ function RoofFacet({vertices,name,color="#66514b"}:{vertices:[Point3,Point3,Poin
   const geometry=useMemo(()=>{
     const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.Float32BufferAttribute(vertices.flatMap(v=>v),3));
+    g.setAttribute("uv",new THREE.Float32BufferAttribute(vertices.flatMap(v=>[v[0]*0.72,v[2]*0.72]),2));
     g.computeVertexNormals();
     return g;
   },[vertices]);
   return <mesh geometry={geometry} castShadow receiveShadow name={name}>
-    <meshStandardMaterial color={color} roughness={0.88} side={THREE.DoubleSide}/>
+    <meshStandardMaterial color={color} map={surfaceTexture("roof")} bumpMap={surfaceTexture("roof")} bumpScale={0.045} roughness={0.9} side={THREE.DoubleSide}/>
   </mesh>;
 }
 function RoofEdge({start,end,radius=0.045,name}:{start:Point3;end:Point3;radius?:number;name:string}) {
   const a=new THREE.Vector3(...start),b=new THREE.Vector3(...end),d=b.clone().sub(a);
   return <mesh position={a.clone().add(b).multiplyScalar(0.5)} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize())} castShadow name={name}>
     <cylinderGeometry args={[radius,radius,d.length(),8]}/>
-    <meshStandardMaterial color="#4d3c36" roughness={0.82}/>
+    <meshStandardMaterial color="#4d3c36" roughness={0.82} metalness={0.12}/>
   </mesh>;
 }
 /**
