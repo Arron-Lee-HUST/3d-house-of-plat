@@ -40,6 +40,27 @@ function WindowBay({position,rotation=0,width=1.42,height=1.38}:{position:[numbe
 }
 
 const levels=[1.85,5.0,7.85];
+
+function EntranceDoor({x=1.0,z=-0.16}:{x?:number;z?:number}) {
+  return <group position={[x,0,z]} name="FRONT_MAIN_ENTRANCE_DOOR_ESTIMATED">
+    <mesh position={[0,1.16,0]} castShadow><boxGeometry args={[1.72,2.32,0.12]}/><meshStandardMaterial color="#5b4639" roughness={0.72}/></mesh>
+    {[-0.405,0.405].map(xi=><mesh key={xi} position={[xi,1.15,0.075]}><boxGeometry args={[0.76,2.12,0.035]}/><meshPhysicalMaterial color="#91b9c5" roughness={0.18} metalness={0.12} transparent opacity={0.68}/></mesh>)}
+    {[-0.86,0,0.86].map(xi=><mesh key={"frame"+xi} position={[xi,1.16,0.12]}><boxGeometry args={[0.065,2.38,0.13]}/><meshStandardMaterial color="#ded6c9" metalness={0.2} roughness={0.45}/></mesh>)}
+    <mesh position={[0,2.36,0.12]}><boxGeometry args={[1.84,0.12,0.16]}/><meshStandardMaterial color="#ded6c9" roughness={0.5}/></mesh>
+    <mesh position={[0.62,1.08,0.16]}><sphereGeometry args={[0.045,12,12]}/><meshStandardMaterial color="#c6a66d" metalness={0.7}/></mesh>
+    <mesh position={[0,0.025,0.18]}><boxGeometry args={[1.95,0.05,0.42]}/><meshStandardMaterial color="#a99b88" roughness={0.8}/></mesh>
+  </group>;
+}
+function FrontGlazing({y=0.82}:{y?:number}) {
+  const width=5.7,height=2.05;
+  return <group position={[0,y,0.025]} name="FRONT_GLAZING_FINE_GRAINED_ESTIMATED">
+    <mesh position={[0,height/2,0]}><boxGeometry args={[width,height,0.045]}/><meshPhysicalMaterial color="#8eb8c5" roughness={0.16} metalness={0.18} transparent opacity={0.34} clearcoat={0.9}/></mesh>
+    {Array.from({length:7},(_,i)=>-width/2+i*width/6).map(x=><mesh key={x} position={[x,height/2,0.045]}><boxGeometry args={[0.055,height,0.09]}/><meshStandardMaterial color="#e0ded7" metalness={0.3} roughness={0.42}/></mesh>)}
+    {[0.05,height/2,height-0.05].map(y0=><mesh key={y0} position={[0,y0,0.045]}><boxGeometry args={[width,0.055,0.09]}/><meshStandardMaterial color="#e0ded7" metalness={0.25} roughness={0.45}/></mesh>)}
+    {[-1.9,-0.65,0.65,1.9].map(x=><mesh key={"reflection"+x} position={[x,height/2,0.078]} rotation={[0,0,-0.24]}><boxGeometry args={[0.22,height*0.78,0.008]}/><meshBasicMaterial color="#e7f3f5" transparent opacity={0.24}/></mesh>)}
+  </group>;
+}
+
 /**
  * Facade relief and window divisions are visual estimates based on PDF elevations pp.9-12.
  * Four sides are represented; bay positions and dimensions require raster overlay verification.
@@ -63,6 +84,8 @@ export default function FacadeDetails({visible,exploded=false}:Props) {
       <BeltCourse start={new THREE.Vector3(7.42,0,0.02)} end={new THREE.Vector3(7.42,0,13.58)} y={y}/>
     </group>)}
     {levels.map(y=>windowX.map(x=><WindowBay key={"front-"+x+"-"+y} position={[x,y,0.055]}/>))}
+    <FrontGlazing y={0.82}/>
+    <EntranceDoor x={1.0} z={-0.18}/>
     {levels.map(y=>windowX.map(x=><WindowBay key={"rear-"+x+"-"+y} position={[x,y,13.545]}/>))}
     {levels.map(y=>windowZ.map(z=><WindowBay key={"left-"+z+"-"+y} position={[-4.305,y,z]} rotation={Math.PI/2}/>))}
     {levels.map(y=>windowZ.map(z=><WindowBay key={"right-"+z+"-"+y} position={[7.405,y,z]} rotation={Math.PI/2}/>))}

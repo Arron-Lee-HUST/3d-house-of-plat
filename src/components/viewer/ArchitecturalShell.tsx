@@ -1,4 +1,5 @@
 import {useMemo} from "react";
+import {Text} from "@react-three/drei";
 import * as THREE from "three";
 import {floorPlans, interiorWallSegments, planOpenings} from "../../data/floor-plans";
 import WallSegment from "./WallSegment";
@@ -63,6 +64,7 @@ export default function ArchitecturalShell({floorId, visible, exploded, cutaway,
       <Staircase floorId={floorId} baseElevation={0} topElevation={wallHeight} visible={visible} cutaway={cutaway} />
       <FurnitureLayout floorId={floorId} visible={visible} />
       {floorId === "F3" && <TerraceRailing visible={visible} cutaway={cutaway} />}
+      {plan.rooms.map((room) => (<Text key={room.id + "-label"} position={[room.center.x, slab + 0.055, room.center.z]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.22} maxWidth={2.1} anchorX="center" anchorY="middle" textAlign="center" color="#34434a" outlineWidth={0.012} outlineColor="#f7f4ed" depthOffset={-2}>{room.name}</Text>))}
       {plan.rooms.map((room, index) => {
         const selected = selectedRoomId === room.id;
         return (
