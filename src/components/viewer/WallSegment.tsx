@@ -54,6 +54,30 @@ export default function WallSegment({id,start,end,height,thickness,openings,colo
           <mesh position={[opening.width/2-0.025,0,0]}><boxGeometry args={[0.05,opening.height,thickness+0.025]}/><meshStandardMaterial color="#f0eee8"/></mesh>
         </group>
       ))}
+      {attached.filter((opening)=>opening.kind==="door").map((opening)=>(
+        <group key={opening.id+"-leaf"} position={[opening.t-length/2,0,0.025]} name={opening.id+"_DOOR"}>
+          <mesh position={[0,opening.height*0.49,0]} castShadow>
+            <boxGeometry args={[opening.width*0.94,opening.height*0.96,0.055]}/>
+            <meshStandardMaterial color="#76513a" roughness={0.48}/>
+          </mesh>
+          <mesh position={[opening.width*0.34,1.02,0.04]}>
+            <sphereGeometry args={[0.045,12,12]}/>
+            <meshStandardMaterial color="#c4a36b" metalness={0.78} roughness={0.2}/>
+          </mesh>
+          <mesh position={[0,opening.height-0.07,0]}>
+            <boxGeometry args={[opening.width,0.07,thickness+0.035]}/>
+            <meshStandardMaterial color="#e5ded2" roughness={0.62}/>
+          </mesh>
+          <mesh position={[-opening.width/2+0.035,opening.height/2,0]}>
+            <boxGeometry args={[0.07,opening.height,thickness+0.035]}/>
+            <meshStandardMaterial color="#e5ded2" roughness={0.62}/>
+          </mesh>
+          <mesh position={[opening.width/2-0.035,opening.height/2,0]}>
+            <boxGeometry args={[0.07,opening.height,thickness+0.035]}/>
+            <meshStandardMaterial color="#e5ded2" roughness={0.62}/>
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }
