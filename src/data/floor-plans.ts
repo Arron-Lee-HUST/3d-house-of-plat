@@ -51,7 +51,7 @@ const firstFloorRooms = [
   makeRoom("F1","F1-bath","公卫",[[753,393],[878,393],[878,469],[753,469]],[815,430],0),
   makeRoom("F1","F1-tea","茶室",[[539,469],[654,469],[654,630],[539,630]],[596,548],0),
   makeRoom("F1","F1-living","客厅",[[753,469],[878,469],[878,630],[753,630]],[815,548],0),
-  makeRoom("F1","F1-entry","门厅",[[654,393],[753,393],[753,630],[654,630]],[703,510],0),
+  makeRoom("F1","F1-entry","门厅",[[654,294],[753,294],[753,630],[654,630]],[703,462],0),
   makeRoom("F1","F1-stair","楼梯间",[[510,378],[654,378],[654,469],[510,469]],[580,423],0),
 ];
 const secondFloorRooms = [
@@ -143,6 +143,11 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
       // occupying half of each wall run. Kitchen and dining remain fully connected.
       const isF1 = floor.id === "F1";
       const foyerBoundary = isF1 && room.id === "F1-entry";
+      const diningFoyerOpening = isF1 && room.id === "F1-dining"
+        && Math.abs(start.x - fromPlanPixel(753,0).x) < 0.03
+        && Math.abs(end.x - fromPlanPixel(753,0).x) < 0.03
+        && Math.min(start.z,end.z) >= fromPlanPixel(0,294).z - 0.03
+        && Math.max(start.z,end.z) <= fromPlanPixel(0,393).z + 0.03;
       const bedroomToStairOpening = isF1 && room.id === "F1-bedroom"
         && Math.abs(start.z - fromPlanPixel(0,378).z) < 0.03
         && Math.abs(end.z - fromPlanPixel(0,378).z) < 0.03;
@@ -167,7 +172,7 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
         && Math.abs(end.x - fromPlanPixel(654,0).x) < 0.03
         && Math.max(start.z,end.z) >= fromPlanPixel(0,393).z - 0.03
         && Math.min(start.z,end.z) <= fromPlanPixel(0,469).z + 0.03;
-      if(foyerBoundary || bedroomToStairOpening || kitchenDiningBoundary
+      if(foyerBoundary || bedroomToStairOpening || kitchenDiningBoundary || diningFoyerOpening
         || foyerToLivingWallRun || foyerToTeaWallRun || foyerToStairOpening
         || Math.hypot(end.x-start.x,end.z-start.z)<0.12
         || sameOuterEdge(start,end,floor.outline)) return;
@@ -218,6 +223,7 @@ export const planOpenings: PlanOpening[] = [
   {id:"F1-main-entrance",floorId:"F1",kind:"door",center:{x:1.35,z:13.15},width:1.72,height:2.32,sillHeight:0,evidence:"ESTIMATED",note:"一层最外侧南向入口，门洞位于门厅外墙边界；进门后进入门厅，位置按PDF第5页入口及门廊关系校正，门洞宽度仍需复核"},
   {id:"F1-door-bedroom",floorId:"F1",kind:"door",center:fromPlanPixel(654,350),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"卧室门，按门扇符号估算"},
   {id:"F1-door-bath",floorId:"F1",kind:"door",center:fromPlanPixel(753,430),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"公卫门，按门扇符号估算"},
+  {id:"F1-door-dining-foyer",floorId:"F1",kind:"door",center:fromPlanPixel(753,343),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"由餐厅进入门厅的通行门洞；厨房经开放式餐厅进入门厅"},
   {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
   {id:"F2-ensuite-door-nw",floorId:"F2",kind:"door",center:fromPlanPixel(654,300),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卧室进入独立内卫的通道门"},
   {id:"F2-ensuite-door-ne",floorId:"F2",kind:"door",center:fromPlanPixel(753,300),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北卧室进入独立内卫的通道门"},
