@@ -41,7 +41,7 @@ export default function RoofAssembly({visible,exploded}:Props) {
   const xWest=-4.35,xRidge=1.55,xEast=7.45;
   const zFront=-0.42,zRear=14.02,zWingStart=9.15;
   const frontWest:Point3=[xWest,eave,zFront],frontRidge:Point3=[xRidge,mainPeak,zFront],frontEast:Point3=[xEast,eave,zFront];
-  const rearWest:Point3=[xWest,eave,zRear],rearRidge:Point3=[xRidge,mainPeak,zRear],rearEast:Point3=[xEast,eave,zRear];
+  const rearWest:Point3=[xWest,eave,zRear],rearEast:Point3=[xEast,eave,zRear];
   const wingRidgeFront:Point3=[xRidge,secondaryPeak,zWingStart],wingRidgeRear:Point3=[xRidge,secondaryPeak,zRear];
   const wingWest:Point3=[xWest,eave,zWingStart],wingEast:Point3=[xEast,eave,zWingStart];
   return <group position={[0,yOffset,0]} name="ROOF_ASSEMBLY_ESTIMATED">
