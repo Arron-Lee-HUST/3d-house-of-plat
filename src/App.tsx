@@ -29,7 +29,7 @@ export default function App(){
     <section className="panel-section"><div className="section-heading"><Box size={16}/><span>模型说明</span></div><div className="note-card">当前画布为交互验证用的示意体块，不代表按施工图完成的精确建筑模型。屋顶最高标高、纵向轴线尺寸等图纸冲突已登记，需先核验再固化模型。</div></section>
    </aside>
    <section className="viewer-area">
-    <div className="viewer-toolbar"><div className="toolbar-group">{presets.map(p=><button key={p.id} className="tool-button" onClick={()=>setCameraPreset(p.id)}>{p.id==="default"?<View size={15}/>:<Camera size={15}/ >}{p.label}</button>)}</div>
+    <div className="viewer-toolbar"><div className="toolbar-group">{presets.map(p=><button key={p.id} className="tool-button" onClick={()=>setCameraPreset(p.id)}>{p.id==="default"?<View size={15}/>:<Camera size={15} />}{p.label}</button>)}</div>
      <div className="toolbar-group"><button className={"tool-button "+(autoRotate?"active":"")} onClick={toggleAutoRotate}><RotateCcw size={15}/>自动环绕</button><button className={"tool-button "+(exploded?"active":"")} onClick={toggleExploded}><Layers3 size={15}/>楼层拆解</button><button className={"tool-button "+(cutaway?"active":"")} onClick={toggleCutaway}><Maximize2 size={15}/>剖切观察</button></div>
     </div>
     <div className="canvas-wrap"><Canvas shadows camera={{position:[13,11,15],fov:42}} dpr={[1,1.75]}><BuildingPreview/></Canvas><div className="canvas-label"><span className="live-dot"/>3D 场景预览</div><div className="canvas-hint">左键旋转 · 滚轮缩放 · 右键平移</div><div className="model-warning">SCHEMATIC PREVIEW · 非施工级模型</div></div>
