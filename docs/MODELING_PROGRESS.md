@@ -226,3 +226,10 @@
 - 在简化主屋面体块上增加屋脊盖条和四条斜脊收边，使坡面交汇轮廓更清楚。
 - 主屋脊两端继续保留 12.500m / 12.000m 的不同高度，不把不同立面/屋面区域统一压平。
 - 新增构件仅用于视觉表达；由于 PDF 第8页屋面平面存在多处交接关系，当前盖条路径仍是首轮估算，不能视为已完成屋面分区、天沟或结构节点建模。
+
+
+## HDRI/CDN 依赖处理
+
+- 移除 `Environment preset="city"`：Drei 的 preset 资源会从 `raw.githack.com/pmndrs/drei-assets/.../hdri/` 加载外部 HDR 文件，官方文档明确指出 preset 不建议用于生产环境，因为依赖 CDN，可能加载失败。
+- 改为 Drei `Environment` + `Lightformer` 程序化生成环境贴图，并补充半球光；不再请求外部 HDRI，适用于离线、内网和 CDN 受限环境。
+- 当前方案优先保证稳定性与材质基础反射；若后续追求更真实的建筑环境反射，可再将授权明确的 HDRI 放入 `public/hdri/`，通过 `Environment files="/hdri/xxx.hdr"` 本地加载，并保留程序化灯光作为降级方案。
