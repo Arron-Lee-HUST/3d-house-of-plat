@@ -65,6 +65,7 @@ function CameraController() {
 
 export default function BuildingPreview({onPerformance}:PreviewProps) {
   const visible = useViewerStore((state) => state.visibleFloors);
+  const roofVisible = useViewerStore((state) => state.roofVisible);
   const exploded = useViewerStore((state) => state.exploded);
   const cutaway = useViewerStore((state) => state.cutaway);
   const selectedRoomId = useViewerStore((state) => state.selectedRoomId);
@@ -85,7 +86,7 @@ export default function BuildingPreview({onPerformance}:PreviewProps) {
             selectedRoomId={selectedRoomId}
             onSelectRoom={(roomId) => selectRoom(roomId, floor.id)} />
         ))}
-        <RoofAssembly visible={visible.F3} exploded={exploded} />
+        <RoofAssembly visible={roofVisible} exploded={exploded} />
         <FacadeDetails visible={visible.F1 && visible.F2 && visible.F3} exploded={exploded} />
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.22, 0]} receiveShadow>
