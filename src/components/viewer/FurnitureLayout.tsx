@@ -86,10 +86,14 @@ function Desk({x,z}:{x:number;z:number}) {
     {[0,1,2].map(i=><mesh key={i} position={[-0.42+i*0.42,1.35,-0.31]}><boxGeometry args={[0.28,0.045,0.18]}/><meshStandardMaterial color={["#8b5749","#b69b69","#627c79"][i]}/></mesh>)}
   </group>;
 }
-function BathLayout({x,z,width,depth}:{x:number;z:number;width:number;depth:number}) {
+function BathLayout({x,z,width,depth,entrySide}:{x:number;z:number;width:number;depth:number;entrySide?:"west"|"none"}) {
   const compact=depth<2.15;
-  const s=Math.min(1,width/3.0,depth/(compact?1.8:3.1));
-  return <group position={[x,0,z]} scale={s} name="BATHROOM_FIXTURES">
+  // Fit the fixture envelope inside the traced room with a 12cm perimeter clearance.
+  const s=Math.min(1,(width-0.24)/2.84,(depth-0.24)/1.75);
+  // The F1 public-bath door is on the west wall. Shift the fixtures east to keep
+  // a clear approach zone immediately inside the doorway.
+  const entryOffset=entrySide==="west"?Math.min(0.28,Math.max(0,(width-3.0)*0.22)):0;
+  return <group position={[x+entryOffset,0,z]} scale={s} name="BATHROOM_FIXTURES">
     {/* Glazed shower enclosure with tray, glass panels and overhead shower. */}
     <mesh position={[-0.88,0.09,-0.42]}><boxGeometry args={[1.12,0.16,1.22]}/><meshStandardMaterial color="#e7e5df" roughness={0.28}/></mesh>
     <mesh position={[-1.39,1.08,-0.42]}><boxGeometry args={[0.035,2.0,1.2]}/><meshStandardMaterial color="#b8d0d2" transparent opacity={0.32} roughness={0.12}/></mesh>
@@ -187,10 +191,13 @@ export default function FurnitureLayout({floorId,visible}:Props) {
       if(room.name==="客厅") return <LivingRoom key={room.id} x={x} z={z} width={width} depth={depth}/>;
       if(room.name==="餐厅") return <Table key={room.id} x={x} z={z} width={Math.min(1.55,width*0.52)} depth={Math.min(0.82,depth*0.42)}/>;
       if(room.name==="茶室") return <TeaRoom key={room.id} x={x} z={z}/>;
-      if(room.name==="厨房") return <KitchenLayout key={room.id} x={x} z={z}/>;
+      if(room.name==="厨房") {
+        const kitchenScale=Math.min(1,(width-0.2)/3.43,(depth-0.2)/1.59);
+        return <group key={room.id} position={[x,0,z]} scale={kitchenScale}><KitchenLayout x={0} z={0}/></group>;
+      }
       if(room.name==="书房") return <Desk key={room.id} x={x} z={z}/>;
       if(room.name==="衣帽间") return <ClosetLayout key={room.id} x={x} z={z} width={width}/>;
-      if(room.name==="卫生间"||room.name==="公卫") return <BathLayout key={room.id} x={x} z={z} width={width} depth={depth}/>;
+      if(room.name==="卫生间"||room.name==="公卫") return <BathLayout key={room.id} x={x} z={z} width={width} depth={depth} entrySide={room.id==="F1-bath"?"west":"none"}/>;
       if(room.name==="门厅") return <FoyerLayout key={room.id} x={x} z={z}/>;
       if(room.name==="露台") return <BalconyLayout key={room.id} x={x} z={z}/>;
       if(room.name==="地下室") return <group key={room.id} position={[x,0,z]} name="BASEMENT_STORAGE_SCENE">
