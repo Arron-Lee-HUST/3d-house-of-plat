@@ -12,14 +12,14 @@ const SIZE={width:8.2,depth:7.2,height:2.65,wall:0.16};
 function FloorMass({id,visible,exploded,cutaway}:{id:string;visible:boolean;exploded:boolean;cutaway:boolean}){
  const y=(BASE[id]??0)+(exploded?(id==="B1"?-2.1:id==="F1"?-0.6:id==="F2"?0.7:2):0);
  const {width,depth,height,wall}=SIZE;
- const material=useMemo(()=>new THREE.MeshStandardMaterial({color:id==="B1"?"#8b929b":"#e7e2d8",roughness:.82,transparent:cutaway,opacity:cutaway?.24:1}),[id,cutaway]);
+ const material=useMemo(()=>new THREE.MeshStandardMaterial({color:id==="B1"?"#8b929b":"#e7e2d8",roughness:.82,transparent:cutaway,opacity:cutaway ? 0.24 : 1}),[id,cutaway]);
  if(!visible)return null;
  return <group position={[0,y,0]}>
   <mesh position={[0,-.08,0]} receiveShadow><boxGeometry args={[width,.16,depth]}/><meshStandardMaterial color={id==="B1"?"#707985":"#b9b1a4"} roughness={.9}/></mesh>
   <mesh position={[0,height/2,-depth/2+wall/2]} castShadow receiveShadow><boxGeometry args={[width,height,wall]}/><primitive object={material} attach="material"/></mesh>
   <mesh position={[-width/2+wall/2,height/2,0]} castShadow receiveShadow><boxGeometry args={[wall,height,depth]}/><primitive object={material} attach="material"/></mesh>
   <mesh position={[width/2-wall/2,height/2,0]} castShadow receiveShadow><boxGeometry args={[wall,height,depth]}/><primitive object={material} attach="material"/></mesh>
-  <mesh position={[0,height/2,depth/2-wall/2]} castShadow receiveShadow><boxGeometry args={[width,height,wall]}/><meshStandardMaterial color={id==="B1"?"#8b929b":"#e7e2d8"} roughness:.82 transparent={cutaway} opacity={cutaway?.24:1}/></mesh>
+  <mesh position={[0,height/2,depth/2-wall/2]} castShadow receiveShadow><boxGeometry args={[width,height,wall]}/><meshStandardMaterial color={id==="B1"?"#8b929b":"#e7e2d8"} roughness={0.82} transparent={cutaway} opacity={cutaway ? 0.24 : 1}/></mesh>
   <mesh position={[0,height+.03,0]}><boxGeometry args={[width+.08,.08,depth+.08]}/><meshStandardMaterial color="#d4cfc6" roughness={.85}/></mesh>
   {id!=="B1"&&<mesh position={[0,1.25,depth/2+.01]}><boxGeometry args={[1.35,1.35,.06]}/><meshStandardMaterial color="#9bb7c5" metalness={.18} roughness={.2}/></mesh>}
  </group>;
