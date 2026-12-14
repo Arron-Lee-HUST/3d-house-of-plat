@@ -1,5 +1,6 @@
 import {floorPlans} from "../../data/floor-plans";
 import type {FloorId} from "../../state/viewer-store";
+import {surfaceTexture} from "./surface-textures";
 
 interface Props { floorId:FloorId; visible:boolean }
 interface Point {x:number;z:number}
@@ -35,15 +36,15 @@ function Wardrobe({x,z,width=1.45}:{x:number;z:number;width?:number}) {
 }
 function Sofa({x,z}:{x:number;z:number}) {
   return <group position={[x,0,z]} name="SOFA_SET">
-    <mesh position={[0,0.28,0]} castShadow><boxGeometry args={[2.05,0.42,0.82]}/><meshStandardMaterial color="#9b9b91" roughness={0.95}/></mesh>
-    <mesh position={[0,0.62,-0.31]}><boxGeometry args={[2.05,0.62,0.2]}/><meshStandardMaterial color="#aaa99f" roughness={0.95}/></mesh>
-    {[-0.94,0.94].map(side=><mesh key={side} position={[side,0.53,0]}><boxGeometry args={[0.2,0.68,0.86]}/><meshStandardMaterial color="#8c918b" roughness={0.95}/></mesh>)}
+    <mesh position={[0,0.28,0]} castShadow><boxGeometry args={[2.05,0.42,0.82]}/><meshStandardMaterial color="#b2a493" map={surfaceTexture("fabric")} bumpMap={surfaceTexture("fabric")} bumpScale={0.012} roughness={0.98}/></mesh>
+    <mesh position={[0,0.62,-0.31]}><boxGeometry args={[2.05,0.62,0.2]}/><meshStandardMaterial color="#b8aa99" map={surfaceTexture("fabric")} roughness={0.98}/></mesh>
+    {[-0.94,0.94].map(side=><mesh key={side} position={[side,0.53,0]}><boxGeometry args={[0.2,0.68,0.86]}/><meshStandardMaterial color="#a99a89" map={surfaceTexture("fabric")} roughness={0.98}/></mesh>)}
     {[-0.55,0.55].map(side=><mesh key={side} position={[side,0.55,-0.08]} rotation={[0,0,side*0.08]}><boxGeometry args={[0.48,0.38,0.12]}/><meshStandardMaterial color="#d0c9bb" roughness={0.98}/></mesh>)}
   </group>;
 }
 function CoffeeTable({x,z}:{x:number;z:number}) {
   return <group position={[x,0,z]} name="COFFEE_TABLE">
-    <mesh position={[0,0.43,0]} castShadow><boxGeometry args={[1.05,0.09,0.62]}/><meshStandardMaterial color="#8b6d50" roughness={0.72}/></mesh>
+    <mesh position={[0,0.43,0]} castShadow><boxGeometry args={[1.05,0.09,0.62]}/><meshStandardMaterial color="#e0d9cd" map={surfaceTexture("marble")} roughness={0.32}/></mesh>
     {[-1,1].flatMap(a=>[-1,1].map(b=><mesh key={a+"_"+b} position={[a*0.43,0.21,b*0.23]}><boxGeometry args={[0.07,0.42,0.07]}/><meshStandardMaterial color="#654f3d"/></mesh>))}
     <mesh position={[0,0.49,0]}><cylinderGeometry args={[0.12,0.12,0.025,20]}/><meshStandardMaterial color="#d8c6a4" roughness={0.45}/></mesh>
   </group>;
@@ -51,9 +52,10 @@ function CoffeeTable({x,z}:{x:number;z:number}) {
 function LivingRoom({x,z,width,depth}:{x:number;z:number;width:number;depth:number}) {
   const scale=Math.min(1,width/4.1,depth/3.6);
   return <group position={[x,0,z]} scale={scale} name="LIVING_ROOM_SCENE">
+    <mesh position={[0,0.018,0.12]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[3.35,2.55]}/><meshStandardMaterial color="#8b7968" map={surfaceTexture("rug")} roughness={0.98}/></mesh>
     {/* Media wall, low console and flat-screen television. */}
-    <mesh position={[0,1.45,-1.42]}><boxGeometry args={[2.75,2.65,0.12]}/><meshStandardMaterial color="#b8aa96" roughness={0.88}/></mesh>
-    <mesh position={[0,0.42,-1.29]} castShadow><boxGeometry args={[2.35,0.72,0.42]}/><meshStandardMaterial color="#82694f" roughness={0.75}/></mesh>
+    <mesh position={[0,1.45,-1.42]}><boxGeometry args={[2.75,2.65,0.12]}/><meshStandardMaterial color="#80634a" map={surfaceTexture("wood")} bumpMap={surfaceTexture("wood")} bumpScale={0.018} roughness={0.72}/></mesh>
+    <mesh position={[0,0.42,-1.29]} castShadow><boxGeometry args={[2.35,0.72,0.42]}/><meshStandardMaterial color="#82694f" map={surfaceTexture("wood")} bumpMap={surfaceTexture("wood")} bumpScale={0.012} roughness={0.68}/></mesh>
     {[-0.72,0,0.72].map(px=><mesh key={px} position={[px,0.43,-1.07]}><boxGeometry args={[0.018,0.48,0.018]}/><meshStandardMaterial color="#d0b58b" metalness={0.45}/></mesh>)}
     <mesh position={[0,1.58,-1.32]} castShadow><boxGeometry args={[1.72,0.98,0.075]}/><meshStandardMaterial color="#15191b" metalness={0.18} roughness={0.2}/></mesh>
     <mesh position={[0,1.58,-1.275]}><boxGeometry args={[1.62,0.88,0.012]}/><meshStandardMaterial color="#29343a" emissive="#111d25" emissiveIntensity={0.12} roughness={0.18}/></mesh>
@@ -164,9 +166,10 @@ function ClosetLayout({x,z,width}:{x:number;z:number;width:number}) {
 
 function TeaRoom({x,z}:{x:number;z:number}) {
   return <group position={[x,0,z]} name="TEA_ROOM_SCENE">
-    <mesh position={[0,0.42,0]} castShadow><boxGeometry args={[0.95,0.12,0.78]}/><meshStandardMaterial color="#76583f" roughness={0.72}/></mesh>
-    {[-1,1].flatMap(a=>[-1,1].map(b=><mesh key={a+"_"+b} position={[a*0.38,0.2,b*0.29]}><boxGeometry args={[0.07,0.4,0.07]}/><meshStandardMaterial color="#594332"/></mesh>))}
-    {[-0.78,0.78].map(px=><mesh key={px} position={[px,0.22,0.62]}><boxGeometry args={[0.52,0.28,0.48]}/><meshStandardMaterial color="#a59a88" roughness={0.98}/></mesh>)}
+    <mesh position={[0,0.018,0]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[2.75,2.35]}/><meshStandardMaterial color="#b7a17e" map={surfaceTexture("rug")} roughness={0.98}/></mesh>
+    <mesh position={[0,0.42,0]} castShadow><boxGeometry args={[0.95,0.12,0.78]}/><meshStandardMaterial color="#76583f" map={surfaceTexture("wood")} bumpMap={surfaceTexture("wood")} bumpScale={0.016} roughness={0.58}/></mesh>
+    {[-1,1].flatMap(a=>[-1,1].map(b=><mesh key={a+"_"+b} position={[a*0.38,0.2,b*0.29]}><boxGeometry args={[0.07,0.4,0.07]}/><meshStandardMaterial color="#594332" map={surfaceTexture("wood")} roughness={0.62}/></mesh>))}
+    {[-0.78,0.78].map(px=><mesh key={px} position={[px,0.22,0.62]}><boxGeometry args={[0.52,0.28,0.48]}/><meshStandardMaterial color="#b5a48f" map={surfaceTexture("fabric")} bumpMap={surfaceTexture("fabric")} roughness={0.98}/></mesh>)}
     <mesh position={[0,0.51,0]}><cylinderGeometry args={[0.11,0.11,0.04,20]}/><meshStandardMaterial color="#b58b56" roughness={0.45}/></mesh>
     <mesh position={[0,0.61,0]}><cylinderGeometry args={[0.055,0.06,0.12,16]}/><meshStandardMaterial color="#d4c5a6" roughness={0.35}/></mesh>
   </group>;
