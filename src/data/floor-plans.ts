@@ -22,10 +22,14 @@ export interface FloorPlanGeometry {
   rooms: PlanRoom[];
 }
 
-// Plan-view 13,500mm is the selected visualization baseline; the 13,600mm section chain remains documented as a discrepancy.
+// User-selected visualization baseline: 13,600mm, using the larger of the plan/section dimensions.
+// The 452px traced plan span (py 241..693) is scaled to 13.6m; source geometry remains ESTIMATED.
+const PLAN_DEPTH_PIXELS = 452;
+const PLAN_DEPTH_METERS = 13.6;
+const PLAN_DEPTH_PIXELS_PER_METER = PLAN_DEPTH_PIXELS / PLAN_DEPTH_METERS;
 const fromPlanPixel = (px: number, py: number): PlanPoint => ({
   x: Number(((px - 654) / 32.86).toFixed(3)),
-  z: Number(((py - 241) / 33.48).toFixed(3)),
+  z: Number(((py - 241) / PLAN_DEPTH_PIXELS_PER_METER).toFixed(3)),
 });
 const polygon = (points: [number, number][]) => points.map(([x, y]) => fromPlanPixel(x, y));
 const polygonArea = (points: PlanPoint[]) => Math.abs(points.reduce((sum, point, index) => { const next=points[(index+1)%points.length]; return sum + point.x*next.z-next.x*point.z; }, 0)) / 2;
