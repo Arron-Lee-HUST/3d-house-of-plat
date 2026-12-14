@@ -136,12 +136,21 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
   floor.rooms.forEach((room)=>{
     room.polygon.forEach((start,index)=>{
       const end=room.polygon[(index+1)%room.polygon.length];
-      // The south edge of the F1 foyer is intentionally open: the main entrance
-      // is on the outer facade and must connect directly into the foyer.
-      const foyerSouthEdge = floor.id === "F1" && room.id === "F1-entry"
-        && Math.abs(start.z - fromPlanPixel(0,630).z) < 0.03
-        && Math.abs(end.z - fromPlanPixel(0,630).z) < 0.03;
-      if(foyerSouthEdge || Math.hypot(end.x-start.x,end.z-start.z)<0.12 || sameOuterEdge(start,end,floor.outline)) return;
+      // F1 foyer is a circulation hub, not an enclosed room: keep all of its
+      // internal boundaries open to the stair, living room, tea room and dining area.
+      // Continue the route to the bedroom through the stair zone and to the kitchen
+      // through the dining zone by opening those two adjoining partitions as well.
+      const isF1 = floor.id === "F1";
+      const foyerBoundary = isF1 && room.id === "F1-entry";
+      const bedroomToStairOpening = isF1 && room.id === "F1-bedroom"
+        && Math.abs(start.z - fromPlanPixel(0,378).z) < 0.03
+        && Math.abs(end.z - fromPlanPixel(0,378).z) < 0.03;
+      const kitchenToDiningOpening = isF1 && room.id === "F1-kitchen"
+        && Math.abs(start.z - fromPlanPixel(0,294).z) < 0.03
+        && Math.abs(end.z - fromPlanPixel(0,294).z) < 0.03;
+      if(foyerBoundary || bedroomToStairOpening || kitchenToDiningOpening
+        || Math.hypot(end.x-start.x,end.z-start.z)<0.12
+        || sameOuterEdge(start,end,floor.outline)) return;
       const p1=`${start.x.toFixed(2)},${start.z.toFixed(2)}`;
       const p2=`${end.x.toFixed(2)},${end.z.toFixed(2)}`;
       const key=[p1,p2].sort().join("|");
