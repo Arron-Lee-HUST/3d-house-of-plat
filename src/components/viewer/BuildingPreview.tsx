@@ -77,7 +77,7 @@ export default function BuildingPreview({onPerformance}:PreviewProps) {
       <ambientLight intensity={0.72} />
       <PerformanceProbe onPerformance={onPerformance}/>
       <directionalLight position={[12, 20, 14]} intensity={2.0} castShadow shadow-mapSize={[1024, 1024]} />
-      <Environment preset="city" />
+      <Environment files="/hdri/potsdamer_platz_2k.hdr" />
       <group>
         {floors.map((floor) => (
           <ArchitecturalShell key={floor.id} floorId={floor.id}
