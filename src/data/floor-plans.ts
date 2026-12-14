@@ -47,11 +47,11 @@ const basementRooms = [
 const firstFloorRooms = [
   makeRoom("F1","F1-bedroom","卧室",[[539,241],[654,241],[654,378],[539,378]],[596,306],0),
   makeRoom("F1","F1-kitchen","厨房",[[753,241],[878,241],[878,294],[753,294]],[815,266],0),
-  makeRoom("F1","F1-dining","餐厅",[[700,430],[753,393],[878,393],[878,294],[753,294],[700,294]],[815,343],0),
+  makeRoom("F1","F1-dining","餐厅",[[753,294],[878,294],[878,393],[753,393]],[815,343],0),
   makeRoom("F1","F1-bath","公卫",[[753,393],[878,393],[878,469],[753,469]],[815,430],0),
   makeRoom("F1","F1-tea","茶室",[[539,469],[654,469],[654,630],[539,630]],[596,548],0),
   makeRoom("F1","F1-living","客厅",[[753,469],[878,469],[878,630],[753,630]],[815,548],0),
-  makeRoom("F1","F1-entry","门厅",[[654,393],[700,393],[700,430],[753,430],[753,630],[654,630]],[690,520],0),
+  makeRoom("F1","F1-entry","门厅",[[654,393],[753,393],[753,630],[654,630]],[703,510],0),
   makeRoom("F1","F1-stair","楼梯间",[[510,378],[654,378],[654,469],[510,469]],[580,423],0),
 ];
 const secondFloorRooms = [
@@ -209,7 +209,6 @@ export interface PlanOpening {
 export const planOpenings: PlanOpening[] = [
   {id:"F1-main-entrance",floorId:"F1",kind:"door",center:{x:1.35,z:13.15},width:1.72,height:2.32,sillHeight:0,evidence:"ESTIMATED",note:"一层最外侧南向入口，门洞位于门厅外墙边界；进门后进入门厅，位置按PDF第5页入口及门廊关系校正，门洞宽度仍需复核"},
   {id:"F1-door-bedroom",floorId:"F1",kind:"door",center:fromPlanPixel(654,350),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"卧室门，按门扇符号估算"},
-  {id:"F1-door-dining",floorId:"F1",kind:"door",center:fromPlanPixel(700,411.5),width:0.9,height:2.12,sillHeight:0,evidence:"ESTIMATED",note:"厨房与餐厅保持连通，作为整体仅通过此门进入门厅；门洞位于餐厅与门厅的共用墙段"},
   {id:"F1-door-bath",floorId:"F1",kind:"door",center:fromPlanPixel(753,430),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"公卫门，按门扇符号估算"},
   {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
   {id:"F2-ensuite-door-nw",floorId:"F2",kind:"door",center:fromPlanPixel(654,300),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卧室进入独立内卫的通道门"},
