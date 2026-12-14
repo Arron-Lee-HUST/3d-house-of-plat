@@ -60,10 +60,8 @@ export default function RoofAssembly({visible,exploded}:Props) {
       <RoofRidge start={wingRidgeFront} end={wingRidgeRear} radius={0.055} name="ROOF_SECONDARY_RIDGE_12M"/>
     </group>
     <group name="ROOF_EAVES_AND_VALLEYS">
-      {[[xWest,eave,zFront],[xEast,eave,zFront],[xWest,eave,zRear],[xEast,eave,zRear]] .map((p,i)=>{
-        const q=i%2===0?[xWest,eave,zRear] as Point3:[xEast,eave,zRear] as Point3;
-        return <RoofRidge key={i} start={p as Point3} end={q} radius={0.045} name="ROOF_EAVE_EDGE"/>;
-      })}
+      <RoofRidge start={[xWest,eave,zFront]} end={[xWest,eave,zRear]} radius={0.045} name="ROOF_EAVE_WEST"/>
+      <RoofRidge start={[xEast,eave,zFront]} end={[xEast,eave,zRear]} radius={0.045} name="ROOF_EAVE_EAST"/>
       <RoofRidge start={[xWest,eave,zWingStart]} end={[xRidge,secondaryPeak,zWingStart]} radius={0.045} name="ROOF_VALLEY_ESTIMATED"/>
       <RoofRidge start={[xEast,eave,zWingStart]} end={[xRidge,secondaryPeak,zWingStart]} radius={0.045} name="ROOF_VALLEY_ESTIMATED"/>
       <RoofRidge start={[xRidge,mainPeak,zRear]} end={[xRidge,secondaryPeak,zWingStart]} radius={0.04} name="ROOF_RIDGE_TRANSITION_ESTIMATED"/>
