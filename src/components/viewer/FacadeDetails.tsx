@@ -83,13 +83,16 @@ function FrontGlazing({y=0.82}:{y?:number}) {
 export default function FacadeDetails({visible,exploded=false}:Props) {
   if(!visible) return null;
   const yOffset=exploded?0.45:0;
-  const frontX=[-4.05,-1.65,1.25,4.55,7.05];
-  const sideZ=[0.45,3.45,6.65,10.0,13.05];
+  // Keep the facade frame visually restrained. The south/rear entrance is centered
+  // near x=1.35, so no pilaster is placed in or directly opposite its clear opening.
+  const frontX=[-4.05,4.55,7.05];
+  const rearX=[-4.05,7.05];
+  const sideZ=[0.45,6.65,13.05];
   const windowX=[-2.8,0.0,3.0,5.8];
   const windowZ=[2.0,5.0,8.0,11.2];
   return <group position={[0,yOffset,0]} name="FACADE_DETAILS_ESTIMATED">
     {frontX.map(x=><Pilaster key={"front-"+x} x={x} z={0.06}/>)}
-    {frontX.map(x=><Pilaster key={"rear-"+x} x={x} z={13.58}/>)}
+    {rearX.map(x=><Pilaster key={"rear-"+x} x={x} z={13.58}/>)}
     {sideZ.map(z=><Pilaster key={"left-"+z} x={-4.28} z={z} side/>)}
     {sideZ.map(z=><Pilaster key={"right-"+z} x={7.38} z={z} side/>)}
     {[3.28,6.28,9.42].map(y=><group key={"front-course-"+y}>
