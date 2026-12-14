@@ -79,7 +79,7 @@ export default function BuildingPreview({onPerformance}:PreviewProps) {
       <directionalLight position={[12, 20, 14]} intensity={2.0} castShadow shadow-mapSize={[1024, 1024]} />
       <Environment files="/hdri/potsdamer_platz_2k.hdr" />
       <group>
-        {floors.map((floor) => (
+        {floors.filter((floor) => floor.id !== "B1").map((floor) => (
           <ArchitecturalShell key={floor.id} floorId={floor.id}
             visible={visible[floor.id]} exploded={exploded} cutaway={cutaway}
             selectedRoomId={selectedRoomId}
@@ -88,12 +88,12 @@ export default function BuildingPreview({onPerformance}:PreviewProps) {
         <RoofAssembly visible={visible.F3} exploded={exploded} />
         <FacadeDetails visible={visible.F1 && visible.F2 && visible.F3} exploded={exploded} />
       </group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.02, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.22, 0]} receiveShadow>
         <planeGeometry args={[100, 100]} />
         <meshStandardMaterial color="#dce2df" roughness={1} />
       </mesh>
-      <Grid position={[0, -3.005, 0]} args={[50, 50]} cellSize={1} cellThickness={0.5} cellColor="#aeb8c0" sectionSize={5} sectionColor="#87949f" fadeDistance={55} infiniteGrid />
-      <ContactShadows position={[0, -3, 0]} opacity={0.22} scale={32} blur={2.5} far={14} />
+      <Grid position={[0, -0.205, 0]} args={[50, 50]} cellSize={1} cellThickness={0.5} cellColor="#aeb8c0" sectionSize={5} sectionColor="#87949f" fadeDistance={55} infiniteGrid />
+      <ContactShadows position={[0, -0.2, 0]} opacity={0.22} scale={32} blur={2.5} far={14} />
       <CameraController />
     </>
   );

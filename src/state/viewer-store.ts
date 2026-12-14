@@ -18,7 +18,7 @@ interface ViewerState {
  selectRoom:(roomId:string|null,floor?:FloorId)=>void;
  toggleFirstPerson:()=>void;
 }
-const allVisible=():Record<FloorId,boolean>=>({B1:true,F1:true,F2:true,F3:true});
+const allVisible=():Record<FloorId,boolean>=>({B1:false,F1:true,F2:true,F3:true});
 export const useViewerStore=create<ViewerState>((set)=>({
  visibleFloors:allVisible(),exploded:false,autoRotate:false,cutaway:false,cameraPreset:"default",selectedRoomId:null,firstPerson:false,
  setFloorVisible:(floor,visible)=>set(s=>({visibleFloors:{...s.visibleFloors,[floor]:visible}})),
