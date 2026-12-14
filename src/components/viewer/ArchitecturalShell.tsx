@@ -50,7 +50,7 @@ export default function ArchitecturalShell({floorId, visible, exploded, cutaway,
   }), [plan]);
 
   const slabMaterial = useMemo(() => new THREE.MeshStandardMaterial({
-    color: floorId === "B1" ? "#858d90" : "#c9c4ba",
+    color: floorId === "B1" ? "#858d90" : "#c9c4ba", map: surfaceTexture("concrete"), bumpMap: surfaceTexture("concrete"), bumpScale: 0.018,
     roughness: 0.9, transparent: cutaway, opacity: cutaway ? 0.28 : 1,
     depthWrite: !cutaway, side: THREE.DoubleSide,
   }), [floorId, cutaway]);
