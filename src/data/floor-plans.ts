@@ -145,10 +145,11 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
       const bedroomToStairOpening = isF1 && room.id === "F1-bedroom"
         && Math.abs(start.z - fromPlanPixel(0,378).z) < 0.03
         && Math.abs(end.z - fromPlanPixel(0,378).z) < 0.03;
-      const kitchenToDiningOpening = isF1 && room.id === "F1-kitchen"
+      const kitchenDiningBoundary = isF1
+        && (room.id === "F1-kitchen" || room.id === "F1-dining")
         && Math.abs(start.z - fromPlanPixel(0,294).z) < 0.03
         && Math.abs(end.z - fromPlanPixel(0,294).z) < 0.03;
-      if(foyerBoundary || bedroomToStairOpening || kitchenToDiningOpening
+      if(foyerBoundary || bedroomToStairOpening || kitchenDiningBoundary
         || Math.hypot(end.x-start.x,end.z-start.z)<0.12
         || sameOuterEdge(start,end,floor.outline)) return;
       const p1=`${start.x.toFixed(2)},${start.z.toFixed(2)}`;
