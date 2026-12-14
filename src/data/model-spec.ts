@@ -27,7 +27,7 @@ export const modelSpec = {
   },
   axisSpans: {
     x: { value: 11.7, unit: "m", evidence: "DRAWING", source: "PDF 第4–8页，1–6轴尺寸链合计11700mm" } satisfies ModelDimension,
-    z: { value: 13.6, unit: "m", evidence: "DRAWING", source: "PDF 第13页，A–F剖面尺寸链合计13600mm", note: "平面图另见13500mm标注，尺寸线端点待复核；暂只作为轴网参考值" } satisfies ModelDimension,
+    z: { value: 13.5, unit: "m", evidence: "DRAWING", source: "PDF 第4–7页平面图纵向尺寸链，采用13500mm作为可视化基准", note: "第13页剖面A–F尺寸链合计13600mm；差异保留，尚未确认两者端点关系" } satisfies ModelDimension,
   },
   provisionalGeometry: {
     exteriorWallThickness: { value: 0.2, unit: "m", evidence: "ESTIMATED", source: "结构占位参数", note: "非施工图确认值，收到墙厚标注核验后替换" } satisfies ModelDimension,
