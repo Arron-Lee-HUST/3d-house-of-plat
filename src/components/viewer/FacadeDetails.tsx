@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-interface Props { visible:boolean }
+interface Props { visible:boolean; exploded?:boolean }
 
 const stone="#d9d0c2";
 const shadow="#b7aa98";
@@ -35,7 +35,7 @@ function BeltCourse({start,end,y}:{start:THREE.Vector3;end:THREE.Vector3;y:numbe
  * Low-detail facade relief based on the front (PDF p.9) and side elevation (PDF p.11).
  * Column spacing and section sizes are visual estimates, not dimensioned construction data.
  */
-export default function FacadeDetails({visible,exploded}:Props) {
+export default function FacadeDetails({visible,exploded=false}:Props) {
   if(!visible) return null;
   const yOffset=exploded?0.45:0;
   const frontX=[-4.05,-1.65,1.25,4.55,7.05];
