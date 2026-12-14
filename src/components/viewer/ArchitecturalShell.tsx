@@ -1,6 +1,7 @@
 import {useMemo} from "react";
 import * as THREE from "three";
-import {modelSpec, getFloorSpec} from "../../data/model-spec";
+import {floorPlans} from "../../data/floor-plans";
+import {getFloorSpec, modelSpec} from "../../data/model-spec";
 import type {FloorId} from "../../state/viewer-store";
 
 interface Props {
@@ -14,57 +15,73 @@ const EXPLODE_OFFSET: Record<FloorId, number> = { B1: -1.6, F1: -0.45, F2: 0.45,
 
 export default function ArchitecturalShell({floorId, visible, exploded, cutaway}: Props) {
   const floor = getFloorSpec(floorId);
-  const width = modelSpec.axisSpans.x.value;
-  const depth = modelSpec.axisSpans.z.value;
+  const plan = floorPlans[floorId];
   const wall = modelSpec.provisionalGeometry.exteriorWallThickness.value;
   const slab = modelSpec.provisionalGeometry.slabThickness.value;
   const wallHeight = floor.topElevation - floor.baseElevation;
   const yOffset = exploded ? EXPLODE_OFFSET[floorId] : 0;
 
+  const shapeGeometry = useMemo(() => {
+    const shape = new THREE.Shape();
+    plan.outline.forEach((point, index) => {
+      const x = point.x;
+      const y = -point.z;
+      if (index === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    });
+    shape.closePath();
+    const geometry = new THREE.ShapeGeometry(shape);
+    geometry.computeVertexNormals();
+    return geometry;
+  }, [plan]);
+
   const wallMaterial = useMemo(() => new THREE.MeshStandardMaterial({
     color: floorId === "B1" ? "#a6a9a7" : "#e7e2d8",
     roughness: 0.84,
     transparent: cutaway,
-    opacity: cutaway ? 0.2 : 1,
+    opacity: cutaway ? 0.22 : 1,
     depthWrite: !cutaway,
+    side: THREE.DoubleSide,
   }), [floorId, cutaway]);
 
   const slabMaterial = useMemo(() => new THREE.MeshStandardMaterial({
     color: floorId === "B1" ? "#858d90" : "#c9c4ba",
     roughness: 0.9,
     transparent: cutaway,
-    opacity: cutaway ? 0.3 : 1,
+    opacity: cutaway ? 0.28 : 1,
     depthWrite: !cutaway,
+    side: THREE.DoubleSide,
   }), [floorId, cutaway]);
 
   if (!visible) return null;
 
   return (
-    <group position={[0, floor.baseElevation + yOffset, 0]} name={`${floorId}_SHELL`}>
-      <mesh position={[0, slab / 2, 0]} receiveShadow castShadow name={`${floorId}_SLAB`}>
-        <boxGeometry args={[width, slab, depth]} />
+    <group position={[0, floor.baseElevation + yOffset, 0]} name={`${floorId}_TRACED_FOOTPRINT`}>
+      <mesh geometry={shapeGeometry} position={[0, slab, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow name={`${floorId}_FLOOR_PLATE`}>
         <primitive object={slabMaterial} attach="material" />
       </mesh>
-
-      <mesh position={[0, wallHeight / 2, -depth / 2 + wall / 2]} castShadow receiveShadow name={`${floorId}_WALL_BACK`}>
-        <boxGeometry args={[width, wallHeight, wall]} />
-        <primitive object={wallMaterial} attach="material" />
-      </mesh>
-      <mesh position={[-width / 2 + wall / 2, wallHeight / 2, 0]} castShadow receiveShadow name={`${floorId}_WALL_LEFT`}>
-        <boxGeometry args={[wall, wallHeight, depth]} />
-        <primitive object={wallMaterial} attach="material" />
-      </mesh>
-      <mesh position={[width / 2 - wall / 2, wallHeight / 2, 0]} castShadow receiveShadow name={`${floorId}_WALL_RIGHT`}>
-        <boxGeometry args={[wall, wallHeight, depth]} />
-        <primitive object={wallMaterial} attach="material" />
-      </mesh>
-      <mesh position={[0, wallHeight / 2, depth / 2 - wall / 2]} castShadow receiveShadow name={`${floorId}_WALL_FRONT`}>
-        <boxGeometry args={[width, wallHeight, wall]} />
-        <primitive object={wallMaterial} attach="material" />
-      </mesh>
-      <mesh position={[0, wallHeight + slab / 2, 0]} receiveShadow name={`${floorId}_TOP_REFERENCE`}>
-        <boxGeometry args={[width, 0.035, depth]} />
-        <meshStandardMaterial color="#8f9899" transparent opacity={0.18} />
+      {plan.outline.map((point, index) => {
+        const next = plan.outline[(index + 1) % plan.outline.length];
+        const dx = next.x - point.x;
+        const dz = next.z - point.z;
+        const length = Math.hypot(dx, dz);
+        const angle = -Math.atan2(dz, dx);
+        return (
+          <mesh
+            key={`${floorId}_PERIMETER_${index}`}
+            position={[(point.x + next.x) / 2, wallHeight / 2, (point.z + next.z) / 2]}
+            rotation={[0, angle, 0]}
+            castShadow
+            receiveShadow
+            name={`${floorId}_PERIMETER_WALL_${index}`}
+          >
+            <boxGeometry args={[length + 0.006, wallHeight, wall]} />
+            <primitive object={wallMaterial} attach="material" />
+          </mesh>
+        );
+      })}
+      <mesh geometry={shapeGeometry} position={[0, wallHeight + slab * 0.5, 0]} rotation={[-Math.PI / 2, 0, 0]} name={`${floorId}_TOP_REFERENCE`}>
+        <meshBasicMaterial color="#8f9899" transparent opacity={cutaway ? 0.08 : 0.035} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );
