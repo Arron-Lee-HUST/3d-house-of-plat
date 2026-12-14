@@ -2,78 +2,98 @@ import type {FloorId} from "../state/viewer-store";
 
 export type GeometryEvidence = "DRAWING" | "DERIVED" | "ESTIMATED";
 export interface PlanPoint { x: number; z: number }
+export interface PlanRoom {
+  id: string;
+  floorId: FloorId;
+  name: string;
+  /** Approximate polygon traced from the room enclosure on the source plan. */
+  polygon: PlanPoint[];
+  center: PlanPoint;
+  areaM2: number;
+  evidence: GeometryEvidence;
+  note?: string;
+}
 export interface FloorPlanGeometry {
   id: FloorId;
   sourcePage: number;
-  /** Outer footprint traced from the raster plan. Coordinates are metres in the viewer X/Z plane. */
   outline: PlanPoint[];
   outlineEvidence: GeometryEvidence;
   note: string;
+  rooms: PlanRoom[];
 }
 
-/**
- * Raster calibration:
- * - X: 3–4 grid spacing = 3000 mm, read from plan dimension chain.
- * - Z: A–F section dimension chain = 13600 mm.
- * - Origin: grid 3 / F-axis intersection.
- *
- * The page scans have slight line-weight and raster distortion. These are first-pass
- * traced outlines, not survey/CAD coordinates. Keep evidence=ESTIMATED until manually
- * checked against the original dimension strings and elevations.
- */
 const fromPlanPixel = (px: number, py: number): PlanPoint => ({
   x: Number(((px - 654) / 32.86).toFixed(3)),
   z: Number(((py - 241) / 33.24).toFixed(3)),
 });
-
 const polygon = (points: [number, number][]) => points.map(([x, y]) => fromPlanPixel(x, y));
+const makeRoom = (floorId: FloorId, id: string, name: string, points: [number, number][], center: [number, number], areaM2: number): PlanRoom => ({
+  id, floorId, name, polygon: polygon(points), center: fromPlanPixel(...center), areaM2, evidence: "ESTIMATED",
+});
+const basementRooms = [
+  makeRoom("B1","B1-basement","地下室",[[539,241],[878,241],[878,630],[768,630],[768,693],[641,693],[641,630],[539,630],[539,469],[510,469],[510,378],[539,378]],[708,440],137.93),
+];
+const firstFloorRooms = [
+  makeRoom("F1","F1-bedroom","卧室",[[539,241],[654,241],[654,378],[539,378]],[596,306],0),
+  makeRoom("F1","F1-kitchen","厨房",[[753,241],[878,241],[878,294],[753,294]],[815,266],0),
+  makeRoom("F1","F1-dining","餐厅",[[753,294],[878,294],[878,393],[753,393]],[815,343],0),
+  makeRoom("F1","F1-bath","公卫",[[753,393],[878,393],[878,469],[753,469]],[815,430],0),
+  makeRoom("F1","F1-tea","茶室",[[539,469],[654,469],[654,630],[539,630]],[596,548],0),
+  makeRoom("F1","F1-living","客厅",[[753,469],[878,469],[878,630],[753,630]],[815,548],0),
+  makeRoom("F1","F1-entry","门厅",[[654,393],[753,393],[753,630],[654,630]],[703,510],0),
+  makeRoom("F1","F1-stair","楼梯间",[[510,378],[654,378],[654,469],[510,469]],[580,423],0),
+];
+const secondFloorRooms = [
+  makeRoom("F2","F2-bedroom-nw","卧室",[[539,231],[654,231],[654,369],[539,369]],[596,298],0),
+  makeRoom("F2","F2-bath-nw","卫生间",[[654,231],[753,231],[753,369],[654,369]],[703,300],0),
+  makeRoom("F2","F2-bedroom-ne","卧室",[[753,231],[878,231],[878,369],[753,369]],[815,300],0),
+  makeRoom("F2","F2-study","书房",[[800,388],[878,388],[878,458],[800,458]],[839,423],0),
+  makeRoom("F2","F2-bath-sw","卫生间",[[539,458],[654,458],[654,520],[539,520]],[596,489],0),
+  makeRoom("F2","F2-bedroom-sw","卧室",[[539,520],[654,520],[654,626],[539,626]],[596,573],0),
+  makeRoom("F2","F2-closet","衣帽间",[[654,458],[753,458],[753,626],[654,626]],[703,540],0),
+  makeRoom("F2","F2-bath-se","卫生间",[[753,458],[878,458],[878,520],[753,520]],[815,489],0),
+  makeRoom("F2","F2-bedroom-se","卧室",[[753,520],[878,520],[878,626],[753,626]],[815,573],0),
+];
+const thirdFloorRooms = [
+  makeRoom("F3","F3-bedroom-nw","卧室",[[539,241],[654,241],[654,378],[539,378]],[596,307],0),
+  makeRoom("F3","F3-bath","卫生间",[[654,241],[753,241],[753,378],[654,378]],[703,309],0),
+  makeRoom("F3","F3-bedroom-ne","卧室",[[753,241],[878,241],[878,393],[753,393]],[815,310],0),
+  makeRoom("F3","F3-study","书房",[[800,393],[878,393],[878,469],[800,469]],[839,431],0),
+  makeRoom("F3","F3-bath-sw","卫生间",[[539,469],[654,469],[654,520],[539,520]],[596,494],0),
+  makeRoom("F3","F3-bedroom-sw","卧室",[[539,520],[654,520],[654,630],[539,630]],[596,574],0),
+  makeRoom("F3","F3-closet","衣帽间",[[654,469],[768,469],[768,590],[654,590]],[710,530],0),
+  makeRoom("F3","F3-balcony","露台",[[768,469],[878,469],[878,630],[768,630]],[823,550],0),
+];
 
 export const floorPlans: Record<FloorId, FloorPlanGeometry> = {
   B1: {
-    id: "B1",
-    sourcePage: 4,
-    outline: polygon([
-      [539, 241], [878, 241], [878, 393], [899, 393],
-      [899, 469], [878, 469], [878, 630], [768, 630],
-      [768, 693], [641, 693], [641, 630], [539, 630],
-      [539, 469], [510, 469], [510, 378], [539, 378],
-    ]),
+    id: "B1", sourcePage: 4,
+    outline: polygon([[539,241],[878,241],[878,393],[899,393],[899,469],[878,469],[878,630],[768,630],[768,693],[641,693],[641,630],[539,630],[539,469],[510,469],[510,378],[539,378]]),
     outlineEvidence: "ESTIMATED",
-    note: "按 PDF 第4页地下室外墙粗线描摹；入口突出段和左右错台需与结构/剖面图复核。",
+    note: "PDF第4页地下室外墙粗线描摹；空间按图纸标注作为单一地下室区域，楼梯和局部墙段尚待精确提取。",
+    rooms: basementRooms,
   },
   F1: {
-    id: "F1",
-    sourcePage: 5,
-    outline: polygon([
-      [539, 241], [878, 241], [878, 393], [899, 393],
-      [899, 469], [878, 469], [878, 630], [768, 630],
-      [768, 675], [641, 675], [641, 630], [539, 630],
-      [539, 469], [510, 469], [510, 378], [539, 378],
-    ]),
+    id: "F1", sourcePage: 5,
+    outline: polygon([[539,241],[878,241],[878,393],[899,393],[899,469],[878,469],[878,630],[768,630],[768,675],[641,675],[641,630],[539,630],[539,469],[510,469],[510,378],[539,378]]),
     outlineEvidence: "ESTIMATED",
-    note: "按 PDF 第5页一层外墙轮廓描摹；南侧门廊、台阶和柱位未独立建模。",
+    note: "PDF第5页一层外墙轮廓；房间区域为首轮示意性描摹，门廊、台阶和柱位未独立建模。",
+    rooms: firstFloorRooms,
   },
   F2: {
-    id: "F2",
-    sourcePage: 6,
-    outline: polygon([
-      [539, 231], [878, 231], [878, 388], [902, 388],
-      [902, 458], [878, 458], [878, 626], [539, 626],
-      [539, 458], [507, 458], [507, 369], [539, 369],
-    ]),
+    id: "F2", sourcePage: 6,
+    outline: polygon([[539,231],[878,231],[878,388],[902,388],[902,458],[878,458],[878,626],[539,626],[539,458],[507,458],[507,369],[539,369]]),
     outlineEvidence: "ESTIMATED",
-    note: "按 PDF 第6页二层外墙粗线描摹；楼梯间侧向突出轮廓需核验。",
+    note: "PDF第6页二层；房间分区依据平面图文字和墙线位置首轮描摹，局部卫生间边界需核验。",
+    rooms: secondFloorRooms,
   },
   F3: {
-    id: "F3",
-    sourcePage: 7,
-    outline: polygon([
-      [539, 241], [878, 241], [878, 393], [899, 393],
-      [899, 469], [878, 469], [878, 469], [878, 469],
-      [768, 469], [768, 590], [654, 590], [654, 630],
-      [539, 630], [539, 469], [510, 469], [510, 378], [539, 378],
-    ]),
+    id: "F3", sourcePage: 7,
+    outline: polygon([[539,241],[878,241],[878,393],[899,393],[899,469],[878,469],[768,469],[768,590],[654,590],[654,630],[539,630],[539,469],[510,469],[510,378],[539,378]]),
     outlineEvidence: "ESTIMATED",
-    note: "三层按围护空间初步描摹，右侧露台未计入封闭楼板轮廓；露台边界、挑檐和悬挑结构待核验。",
+    note: "PDF第7页三层；露台作为独立室外区域标注，不计入封闭房间。退台、露台边界和悬挑结构待核验。",
+    rooms: thirdFloorRooms,
   },
 };
+
+export const allRooms = Object.values(floorPlans).flatMap((floor) => floor.rooms);
