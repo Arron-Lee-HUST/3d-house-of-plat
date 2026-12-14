@@ -11,6 +11,23 @@ import {allRooms} from "../../data/floor-plans";
 import {getFloorSpec} from "../../data/model-spec";
 import {useViewerStore} from "../../state/viewer-store";
 
+export interface PerformanceSnapshot { fps:number; calls:number; triangles:number; geometries:number; textures:number; pixelRatio:number; maxTextureSize:number; webgl2:boolean; }
+interface PreviewProps { onPerformance?:(snapshot:PerformanceSnapshot)=>void }
+
+function PerformanceProbe({onPerformance}:{onPerformance?:(snapshot:PerformanceSnapshot)=>void}) {
+  const frames=useRef(0);
+  const elapsed=useRef(0);
+  useFrame(({gl},delta)=>{
+    if(!onPerformance) return;
+    frames.current+=1; elapsed.current+=delta;
+    if(elapsed.current>=1){
+      onPerformance({fps:Math.round(frames.current/elapsed.current),calls:gl.info.render.calls,triangles:gl.info.render.triangles,geometries:gl.info.memory.geometries,textures:gl.info.memory.textures,pixelRatio:gl.getPixelRatio(),maxTextureSize:gl.capabilities.maxTextureSize,webgl2:gl.capabilities.isWebGL2});
+      frames.current=0; elapsed.current=0;
+    }
+  });
+  return null;
+}
+
 function CameraController() {
   const controls = useRef<OrbitControlsImpl>(null);
   const preset = useViewerStore((state) => state.cameraPreset);
@@ -46,7 +63,7 @@ function CameraController() {
   return firstPerson ? <PointerLockControls selector=".canvas-wrap" /> : <OrbitControls ref={controls} makeDefault autoRotate={autoRotate} autoRotateSpeed={0.65} enableDamping dampingFactor={0.08} minDistance={3} maxDistance={48} maxPolarAngle={Math.PI * 0.49} />;
 }
 
-export default function BuildingPreview() {
+export default function BuildingPreview({onPerformance}:PreviewProps) {
   const visible = useViewerStore((state) => state.visibleFloors);
   const exploded = useViewerStore((state) => state.exploded);
   const cutaway = useViewerStore((state) => state.cutaway);
@@ -58,6 +75,7 @@ export default function BuildingPreview() {
       <color attach="background" args={["#e9edf0"]} />
       <fog attach="fog" args={["#e9edf0", 30, 75]} />
       <ambientLight intensity={0.72} />
+      <PerformanceProbe onPerformance={onPerformance}/>
       <directionalLight position={[12, 20, 14]} intensity={2.0} castShadow shadow-mapSize={[2048, 2048]} />
       <Environment preset="city" />
       <group>
