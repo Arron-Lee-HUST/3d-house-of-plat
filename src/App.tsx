@@ -26,7 +26,7 @@ export default function App(){
  const selectRoom=useViewerStore(s=>s.selectRoom);
  const selectedRoom=allRooms.find(r=>r.id===selectedRoomId);
  return <main className="app-shell">
-  <header className="topbar"><div className="brand"><div className="brand-mark"><Home size={19}/></div><div><strong>3D HOUSE</strong><span>ARCHITECTURE VISUALIZER</span></div></div><div className="topbar-meta"><span className="status-dot"/> V1.9 · 建筑空间原型</div></header>
+  <header className="topbar"><div className="brand"><div className="brand-mark"><Home size={19}/></div><div><strong>3D HOUSE</strong><span>ARCHITECTURE VISUALIZER</span></div></div><div className="topbar-meta"><span className="status-dot"/> V2.0 · 图纸基准已确认</div></header>
   <div className="workspace">
    <aside className="sidebar">
     <section className="panel-section"><div className="section-heading"><Layers3 size={16}/><span>楼层管理</span></div><p className="muted-copy">选择要展示的楼层</p>
@@ -48,7 +48,7 @@ export default function App(){
    </section>
    <aside className="details-panel">
     <section className="panel-section"><div className="section-heading"><Scan size={16}/><span>项目参数</span></div><div className="metric"><span>楼层数量</span><strong>4</strong></div><div className="metric"><span>地上层数</span><strong>3</strong></div><div className="metric"><span>地下层数</span><strong>1</strong></div><div className="metric"><span>建筑总面积</span><strong>383.92 ㎡*</strong></div><p className="footnote">* 图纸总建筑面积口径待核实，地下室面积是否计入尚未确认。</p></section>
-    <section className="panel-section"><div className="section-heading"><Layers3 size={16}/><span>图纸核验状态</span></div><div className="verification-row"><span>轴线横向尺寸</span><b>11,700 mm · 图纸转录</b></div><div className="verification-row"><span>纵向尺寸</span><b className="warning-text">13,500 / 13,600 mm</b></div><div className="verification-row"><span>屋顶最高标高</span><b className="warning-text">12.000 / 12.500 m</b></div><div className="verification-row"><span>楼层标高</span><b>已转录，待模型复核</b></div></section>
+    <section className="panel-section"><div className="section-heading"><Layers3 size={16}/><span>图纸核验状态</span></div><div className="verification-row"><span>轴线横向尺寸</span><b>11,700 mm · 图纸转录</b></div><div className="verification-row"><span>纵向尺寸</span><b>13,500 mm · 当前模型基准</b></div><div className="verification-row"><span>屋顶最高标高</span><b>12.500 m · 当前模型基准</b></div><div className="verification-row"><span>楼层标高</span><b>已转录，待模型复核</b></div></section>
     <section className="panel-section"><div className="section-heading"><Eye size={16}/><span>当前功能状态</span></div><div className="feature-status"><span>外部旋转 / 缩放 / 平移</span><b>已接入</b></div><div className="feature-status"><span>楼层独立显示</span><b>已接入</b></div><div className="feature-status"><span>房间分区定位</span><b>首轮已接入</b></div><div className="feature-status"><span>室内隔墙</span><b>首轮估算</b></div><div className="feature-status"><span>门窗洞口</span><b>示例已接入</b></div><div className="feature-status"><span>楼梯几何</span><b>示意已接入</b></div><div className="feature-status"><span>坡屋面</span><b>主屋面体块</b></div><div className="feature-status"><span>基础家具</span><b>占位已接入</b></div><div className="feature-status"><span>三层露台栏杆</span><b>首轮占位</b></div><div className="feature-status"><span>第一人称观察</span><b>鼠标环视已接入</b></div></section>
    </aside>
   </div>
