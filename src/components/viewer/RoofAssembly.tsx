@@ -47,22 +47,23 @@ export default function RoofAssembly({visible,exploded}:Props) {
   const northWest:Point3=[west,e,front],northEast:Point3=[east,e,front];
   const highWest:Point3=[west,highRidge,midZ],highEast:Point3=[east,highRidge,midZ];
   return <group position={[0,lift,0]} name="ROOF_ASSEMBLY_DRAWING_REGISTERED_ESTIMATED">
+    <group name="ROOF_UNDERLAY_AND_EAVE_SHADOW"><RoofEdge start={[west,e-0.12,front]} end={[east,e-0.12,front]} radius={0.11} name="FRONT_FASCIA_BOARD"/><RoofEdge start={[west,e-0.12,rear]} end={[east,e-0.12,rear]} radius={0.11} name="REAR_FASCIA_BOARD"/><RoofEdge start={[west,e-0.12,front]} end={[west,e-0.12,rear]} radius={0.11} name="WEST_FASCIA_BOARD"/><RoofEdge start={[east,e-0.12,front]} end={[east,e-0.12,rear]} radius={0.11} name="EAST_FASCIA_BOARD"/></group>
     <group name="ROOF_ZONE_NORTH_12M">
       <RoofFacet name="ROOF_NORTH_WEST_PLANE" vertices={[northWest,westMid,northRidgeEnd]}/>
       <RoofFacet name="ROOF_NORTH_WEST_FRONT_PLANE" vertices={[northWest,northRidgeEnd,northRidge]}/>
       <RoofFacet name="ROOF_NORTH_EAST_PLANE" vertices={[northEast,eastMid,northRidgeEnd]}/>
       <RoofFacet name="ROOF_NORTH_EAST_FRONT_PLANE" vertices={[northEast,northRidgeEnd,northRidge]}/>
-      <RoofEdge start={northRidge} end={northRidgeEnd} radius={0.065} name="RIDGE_FAMILY_12_000M_ELEVATIONS_9_10"/>
+      <RoofEdge start={northRidge} end={northRidgeEnd} radius={0.095} name="RIDGE_CAP_FAMILY_12_000M_ELEVATIONS_9_10"/><RoofEdge start={westMid} end={northRidgeEnd} radius={0.035} name="NORTH_WEST_ROOF_RIDGE_TRIM"/><RoofEdge start={eastMid} end={northRidgeEnd} radius={0.035} name="NORTH_EAST_ROOF_RIDGE_TRIM"/>
     </group>
     <group name="ROOF_ZONE_CROSS_12_5M">
       <RoofFacet color="#705a52" name="ROOF_CROSS_WEST_PLANE" vertices={[westMid,westRear,highWest]}/>
       <RoofFacet color="#705a52" name="ROOF_CROSS_WEST_RETURN" vertices={[westMid,highWest,crossRidgeA]}/>
       <RoofFacet color="#705a52" name="ROOF_CROSS_EAST_PLANE" vertices={[eastMid,eastRear,highEast]}/>
       <RoofFacet color="#705a52" name="ROOF_CROSS_EAST_RETURN" vertices={[eastMid,highEast,crossRidgeB]}/>
-      <RoofEdge start={crossRidgeA} end={crossRidgeB} radius={0.065} name="RIDGE_FAMILY_12_500M_ELEVATIONS_11_12"/>
+      <RoofEdge start={crossRidgeA} end={crossRidgeB} radius={0.095} name="RIDGE_CAP_FAMILY_12_500M_ELEVATIONS_11_12"/><RoofEdge start={westMid} end={highWest} radius={0.04} name="CROSS_ROOF_WEST_TILE_RIDGE"/><RoofEdge start={eastMid} end={highEast} radius={0.04} name="CROSS_ROOF_EAST_TILE_RIDGE"/>
     </group>
     <group name="ROOF_EAVES_AND_INTERSECTIONS">
-      <RoofEdge start={westFront} end={westRear} name="EAVE_WEST_9_500M"/>
+      <RoofEdge start={westFront} end={westRear} radius={0.075} name="EAVE_WEST_9_500M"/>
       <RoofEdge start={eastFront} end={eastRear} name="EAVE_EAST_9_500M"/>
       <RoofEdge start={westFront} end={eastFront} name="EAVE_FRONT_9_500M"/>
       <RoofEdge start={westRear} end={eastRear} name="EAVE_REAR_9_500M"/>
