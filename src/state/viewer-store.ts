@@ -29,7 +29,7 @@ export const useViewerStore=create<ViewerState>((set)=>({
  toggleAutoRotate:()=>set(s=>({autoRotate:!s.autoRotate})),
  toggleCutaway:()=>set(s=>({cutaway:!s.cutaway})),
  setCameraPreset:(cameraPreset)=>set({cameraPreset}),
- showAllFloors:()=>set({visibleFloors:allVisible(),roofVisible:false,exploded:false}),
+ showAllFloors:()=>set({visibleFloors:allVisible(),roofVisible:true,exploded:false}),
  selectRoom:(selectedRoomId,floor)=>set(s=>({selectedRoomId,visibleFloors:floor?{...s.visibleFloors,[floor]:true}:s.visibleFloors,...(floor==="F3"?{roofVisible:false}:{})})),
  toggleFirstPerson:()=>set(s=>({firstPerson:!s.firstPerson})),
 }));
