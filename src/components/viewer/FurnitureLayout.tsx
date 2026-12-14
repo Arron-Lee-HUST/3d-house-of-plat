@@ -148,14 +148,7 @@ function ClosetLayout({x,z,width}:{x:number;z:number;width:number}) {
     <mesh position={[0.72,0.97,0.18]}><boxGeometry args={[0.58,0.06,0.52]}/><meshStandardMaterial color="#c6b49a" roughness={0.7}/></mesh>
   </group>;
 }
-function FoyerLayout({x,z}:{x:number;z:number}) {
-  return <group position={[x,0,z]} name="FOYER_STORAGE">
-    <mesh position={[0,0.52,-0.62]} castShadow><boxGeometry args={[1.35,1.02,0.42]}/><meshStandardMaterial color="#92785f" roughness={0.8}/></mesh>
-    <mesh position={[0,1.06,-0.62]}><boxGeometry args={[1.42,0.08,0.48]}/><meshStandardMaterial color="#c8b69c" roughness={0.62}/></mesh>
-    <mesh position={[0,1.32,-0.62]}><boxGeometry args={[1.1,0.42,0.035]}/><meshStandardMaterial color="#806d5d" roughness={0.7}/></mesh>
-    <mesh position={[0,0.22,0.3]}><boxGeometry args={[1.15,0.12,0.38]}/><meshStandardMaterial color="#9b8873" roughness={0.9}/></mesh>
-  </group>;
-}
+
 function TeaRoom({x,z}:{x:number;z:number}) {
   return <group position={[x,0,z]} name="TEA_ROOM_SCENE">
     <mesh position={[0,0.42,0]} castShadow><boxGeometry args={[0.95,0.12,0.78]}/><meshStandardMaterial color="#76583f" roughness={0.72}/></mesh>
@@ -198,7 +191,6 @@ export default function FurnitureLayout({floorId,visible}:Props) {
       if(room.name==="书房") return <Desk key={room.id} x={x} z={z}/>;
       if(room.name==="衣帽间") return <ClosetLayout key={room.id} x={x} z={z} width={width}/>;
       if(room.name==="卫生间"||room.name==="公卫") return <BathLayout key={room.id} x={x} z={z} width={width} depth={depth} entrySide={room.id==="F1-bath"?"west":"none"}/>;
-      if(room.name==="门厅") return <FoyerLayout key={room.id} x={x} z={z}/>;
       if(room.name==="露台") return <BalconyLayout key={room.id} x={x} z={z}/>;
       if(room.name==="地下室") return <group key={room.id} position={[x,0,z]} name="BASEMENT_STORAGE_SCENE">
         <mesh position={[-2,0.65,-1.2]}><boxGeometry args={[1.5,1.3,0.55]}/><meshStandardMaterial color="#8b7869" roughness={0.9}/></mesh>
