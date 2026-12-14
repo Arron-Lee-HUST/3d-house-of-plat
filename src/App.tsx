@@ -2,11 +2,12 @@ import {Canvas} from "@react-three/fiber";
 import {Box,Camera,Eye,EyeOff,Home,Layers3,Maximize2,RotateCcw,Scan,Sun,View} from "lucide-react";
 import BuildingPreview from "./components/viewer/BuildingPreview";
 import {floors} from "./data/building";
-import {allRooms} from "./data/floor-plans";
+import {allRooms, floorPlans} from "./data/floor-plans";
 import {useViewerStore,type CameraPreset,type FloorId} from "./state/viewer-store";
 
 const presets:{id:CameraPreset;label:string}[]=[{id:"default",label:"默认"},{id:"front",label:"正面"},{id:"side",label:"侧面"},{id:"top",label:"俯视"}];
 const roomArea=(points:{x:number;z:number}[])=>Math.abs(points.reduce((sum,p,i)=>{const n=points[(i+1)%points.length];return sum+p.x*n.z-n.x*p.z;},0))/2;
+const footprintAudit=floors.map(f=>{const points=floorPlans[f.id].outline;const traced=roomArea(points);const delta=traced-f.areaM2;return {...f,tracedArea:traced,delta,deltaPct:delta/f.areaM2*100};});
 const floorNames:Record<FloorId,string>={B1:"地下室",F1:"一层",F2:"二层",F3:"三层"};
 
 export default function App(){
@@ -49,6 +50,7 @@ export default function App(){
    <aside className="details-panel">
     <section className="panel-section"><div className="section-heading"><Scan size={16}/><span>项目参数</span></div><div className="metric"><span>楼层数量</span><strong>4</strong></div><div className="metric"><span>地上层数</span><strong>3</strong></div><div className="metric"><span>地下层数</span><strong>1</strong></div><div className="metric"><span>建筑总面积</span><strong>383.92 ㎡*</strong></div><p className="footnote">* 图纸总建筑面积口径待核实，地下室面积是否计入尚未确认。</p></section>
     <section className="panel-section"><div className="section-heading"><Layers3 size={16}/><span>图纸核验状态</span></div><div className="verification-row"><span>轴线横向尺寸</span><b>11,700 mm · 图纸转录</b></div><div className="verification-row"><span>纵向尺寸</span><b>13,600 mm · 当前模型基准</b></div><div className="verification-row"><span>屋顶最高标高</span><b>12.500 m · 当前模型基准</b></div><div className="verification-row"><span>楼层标高</span><b>已转录，待模型复核</b></div></section>
+    <section className="panel-section"><div className="section-heading"><Layers3 size={16}/><span>轮廓面积初步核对</span></div>{footprintAudit.map(item=><div className="verification-row" key={item.id}><span>{item.label} · {item.tracedArea.toFixed(1)}㎡</span><b className="warning-text">图纸 {item.areaM2.toFixed(1)}㎡ / 差 {item.deltaPct>0?"+":""}{item.deltaPct.toFixed(1)}%</b></div>)}<p className="footnote">对比的是扫描图描摹外轮廓面积与图纸标注面积，轮廓面积未扣墙体/洞口，统计口径可能不同；差值仅用于发现需复核楼层，不代表测量误差或验收结论。</p></section>
     <section className="panel-section"><div className="section-heading"><Eye size={16}/><span>当前功能状态</span></div><div className="feature-status"><span>外部旋转 / 缩放 / 平移</span><b>已接入</b></div><div className="feature-status"><span>楼层独立显示</span><b>已接入</b></div><div className="feature-status"><span>房间分区定位</span><b>首轮已接入</b></div><div className="feature-status"><span>室内隔墙</span><b>首轮估算</b></div><div className="feature-status"><span>门窗洞口</span><b>示例已接入</b></div><div className="feature-status"><span>楼梯几何</span><b>示意已接入</b></div><div className="feature-status"><span>坡屋面</span><b>12.5m 主体块</b></div><div className="feature-status"><span>立面柱式/腰线</span><b>首轮估算</b></div><div className="feature-status"><span>基础家具</span><b>占位已接入</b></div><div className="feature-status"><span>三层露台栏杆</span><b>首轮占位</b></div><div className="feature-status"><span>第一人称观察</span><b>鼠标环视已接入</b></div></section>
    </aside>
   </div>
