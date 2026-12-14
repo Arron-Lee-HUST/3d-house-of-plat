@@ -21,6 +21,8 @@ export default function App(){
  const setCameraPreset=useViewerStore(s=>s.setCameraPreset);
  const showAllFloors=useViewerStore(s=>s.showAllFloors);
  const selectedRoomId=useViewerStore(s=>s.selectedRoomId);
+ const firstPerson=useViewerStore(s=>s.firstPerson);
+ const toggleFirstPerson=useViewerStore(s=>s.toggleFirstPerson);
  const selectRoom=useViewerStore(s=>s.selectRoom);
  const selectedRoom=allRooms.find(r=>r.id===selectedRoomId);
  return <main className="app-shell">
@@ -35,11 +37,11 @@ export default function App(){
      <div className="room-navigation">{(["B1","F1","F2","F3"] as FloorId[]).map(floorId=><div className="room-floor-group" key={floorId}><div className="room-floor-title">{floorId} · {floorNames[floorId]}</div>{allRooms.filter(r=>r.floorId===floorId).map(room=><button key={room.id} className={"room-nav-item "+(selectedRoomId===room.id?"active":"")} onClick={()=>selectRoom(room.id,floorId)}><span>{room.name}</span><span>定位</span></button>)}</div>)}</div>
      {selectedRoom&&<div className="selected-room-card"><strong>{floorNames[selectedRoom.floorId]} · {selectedRoom.name}</strong><span>轮廓面积估算：约 {roomArea(selectedRoom.polygon).toFixed(1)} ㎡</span><small>扫描图首轮描摹值，不是施工图标注面积。</small><button className="text-button" onClick={()=>selectRoom(null)}>取消房间定位</button></div>}
     </section>
-    <section className="panel-section"><div className="section-heading"><Box size={16}/><span>模型说明</span></div><div className="note-card">当前已建立各层外轮廓和房间分区多边形，可通过列表或点击平面区域定位。房间轮廓为扫描图首轮估算；室内隔墙实体、门窗洞口、楼梯构造、门廊/露台构造和坡屋顶尚未完成，不可作为施工级模型。</div></section>
+    <section className="panel-section"><div className="section-heading"><Box size={16}/><span>模型说明</span></div><div className="note-card">当前已建立各层外轮廓和房间分区多边形，可通过列表或点击平面区域定位。房间轮廓为扫描图首轮估算；室内隔墙、少量门窗洞口和示意楼梯已生成。室内视角支持选房后进入并用鼠标环视，尚无WASD移动、碰撞和门扇交互；门廊/露台构造和坡屋顶仍待建模。</div></section>
    </aside>
    <section className="viewer-area">
     <div className="viewer-toolbar"><div className="toolbar-group">{presets.map(p=><button key={p.id} className="tool-button" onClick={()=>setCameraPreset(p.id)}>{p.id==="default"?<View size={15}/>:<Camera size={15} />}{p.label}</button>)}</div>
-     <div className="toolbar-group"><button className={"tool-button "+(autoRotate?"active":"")} onClick={toggleAutoRotate}><RotateCcw size={15}/>自动环绕</button><button className={"tool-button "+(exploded?"active":"")} onClick={toggleExploded}><Layers3 size={15}/>楼层拆解</button><button className={"tool-button "+(cutaway?"active":"")} onClick={toggleCutaway}><Maximize2 size={15}/>剖切观察</button></div>
+     <div className="toolbar-group"><button className={"tool-button "+(firstPerson?"active":"")} disabled={!selectedRoom} onClick={toggleFirstPerson}><Eye size={15}/>{firstPerson?"退出室内视角":"进入室内视角"}</button><button className={"tool-button "+(autoRotate?"active":"")} onClick={toggleAutoRotate}><RotateCcw size={15}/>自动环绕</button><button className={"tool-button "+(exploded?"active":"")} onClick={toggleExploded}><Layers3 size={15}/>楼层拆解</button><button className={"tool-button "+(cutaway?"active":"")} onClick={toggleCutaway}><Maximize2 size={15}/>剖切观察</button></div>
     </div>
     <div className="canvas-wrap"><Canvas shadows camera={{position:[13,11,15],fov:42}} dpr={[1,1.75]}><BuildingPreview/></Canvas><div className="canvas-label"><span className="live-dot"/>3D 场景预览</div><div className="canvas-hint">左键旋转 · 滚轮缩放 · 右键平移</div><div className="model-warning">ROOM PLAN · 首轮房间分区</div></div>
     <div className="viewer-footer"><span><Sun size={14}/>Balanced 渲染策略</span><span>单位：m</span><span>楼层：B1 / F1 / F2 / F3</span></div>
@@ -47,7 +49,7 @@ export default function App(){
    <aside className="details-panel">
     <section className="panel-section"><div className="section-heading"><Scan size={16}/><span>项目参数</span></div><div className="metric"><span>楼层数量</span><strong>4</strong></div><div className="metric"><span>地上层数</span><strong>3</strong></div><div className="metric"><span>地下层数</span><strong>1</strong></div><div className="metric"><span>建筑总面积</span><strong>383.92 ㎡*</strong></div><p className="footnote">* 图纸总建筑面积口径待核实，地下室面积是否计入尚未确认。</p></section>
     <section className="panel-section"><div className="section-heading"><Layers3 size={16}/><span>图纸核验状态</span></div><div className="verification-row"><span>轴线横向尺寸</span><b>11,700 mm · 图纸转录</b></div><div className="verification-row"><span>纵向尺寸</span><b className="warning-text">13,500 / 13,600 mm</b></div><div className="verification-row"><span>屋顶最高标高</span><b className="warning-text">12.000 / 12.500 m</b></div><div className="verification-row"><span>楼层标高</span><b>已转录，待模型复核</b></div></section>
-    <section className="panel-section"><div className="section-heading"><Eye size={16}/><span>当前功能状态</span></div><div className="feature-status"><span>外部旋转 / 缩放 / 平移</span><b>已接入</b></div><div className="feature-status"><span>楼层独立显示</span><b>已接入</b></div><div className="feature-status"><span>房间分区定位</span><b>首轮已接入</b></div><div className="feature-status"><span>室内隔墙</span><b>首轮估算</b></div><div className="feature-status"><span>门窗洞口</span><b>示例已接入</b></div><div className="feature-status"><span>楼梯几何</span><b>示意已接入</b></div><div className="feature-status"><span>第一人称观察</span><b>待模型</b></div></section>
+    <section className="panel-section"><div className="section-heading"><Eye size={16}/><span>当前功能状态</span></div><div className="feature-status"><span>外部旋转 / 缩放 / 平移</span><b>已接入</b></div><div className="feature-status"><span>楼层独立显示</span><b>已接入</b></div><div className="feature-status"><span>房间分区定位</span><b>首轮已接入</b></div><div className="feature-status"><span>室内隔墙</span><b>首轮估算</b></div><div className="feature-status"><span>门窗洞口</span><b>示例已接入</b></div><div className="feature-status"><span>楼梯几何</span><b>示意已接入</b></div><div className="feature-status"><span>第一人称观察</span><b>鼠标环视已接入</b></div></section>
    </aside>
   </div>
   <footer className="app-footer">基于 PDF 建筑图纸 · 模型尺寸以图纸核验记录为准</footer>
