@@ -3,6 +3,17 @@ import * as THREE from "three";
 
 interface Props { visible:boolean; exploded:boolean }
 
+function RoofRidge({start,end,radius=0.055}:{start:[number,number,number];end:[number,number,number];radius?:number}) {
+  const a=new THREE.Vector3(...start),b=new THREE.Vector3(...end);
+  const direction=b.clone().sub(a);
+  const length=direction.length();
+  const quaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+  return <mesh position={a.add(b).multiplyScalar(0.5)} quaternion={quaternion} castShadow name="ESTIMATED_ROOF_RIDGE_CAP">
+    <cylinderGeometry args={[radius,radius,length,8]}/>
+    <meshStandardMaterial color="#4d3c36" roughness={0.82}/>
+  </mesh>;
+}
+
 /**
  * Simplified hipped roof mass traced from roof plan (PDF p.7) and elevations (pp.8-11).
  * The overall visualization envelope uses the larger 12.500m roof peak.
@@ -38,6 +49,12 @@ export default function RoofAssembly({visible,exploded}:Props) {
       <mesh position={[1.55,9.36,14.02]}><boxGeometry args={[11.8,0.24,0.22]}/><meshStandardMaterial color="#4d4541" roughness={0.9}/></mesh>
       <mesh position={[-4.35,9.36,6.8]}><boxGeometry args={[0.22,0.24,14.4]}/><meshStandardMaterial color="#4d4541" roughness={0.9}/></mesh>
       <mesh position={[7.45,9.36,6.8]}><boxGeometry args={[0.22,0.24,14.4]}/><meshStandardMaterial color="#4d4541" roughness={0.9}/></mesh>
+      {/* Ridge and hip caps clarify the roof silhouette; their paths remain ESTIMATED. */}
+      <RoofRidge start={[-1.8,12.5,6.8]} end={[1.8,12.0,6.8]} radius={0.07}/>
+      <RoofRidge start={[-4.35,9.5,-0.42]} end={[-1.8,12.5,6.8]} radius={0.05}/>
+      <RoofRidge start={[7.45,9.5,-0.42]} end={[1.8,12.0,6.8]} radius={0.05}/>
+      <RoofRidge start={[-4.35,9.5,14.02]} end={[-1.8,12.5,6.8]} radius={0.05}/>
+      <RoofRidge start={[7.45,9.5,14.02]} end={[1.8,12.0,6.8]} radius={0.05}/>
     </group>
   );
 }
