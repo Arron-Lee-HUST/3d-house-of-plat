@@ -1,4 +1,5 @@
 import {useState} from "react";
+import * as THREE from "three";
 import {Canvas} from "@react-three/fiber";
 import {Box,Camera,Eye,EyeOff,Home,Layers3,Maximize2,RotateCcw,Scan,Sun,View} from "lucide-react";
 import BuildingPreview, {type PerformanceSnapshot} from "./components/viewer/BuildingPreview";
@@ -46,7 +47,7 @@ export default function App(){
     <div className="viewer-toolbar"><div className="toolbar-group">{presets.map(p=><button key={p.id} className="tool-button" onClick={()=>setCameraPreset(p.id)}>{p.id==="default"?<View size={15}/>:<Camera size={15} />}{p.label}</button>)}</div>
      <div className="toolbar-group"><button className={"tool-button "+(firstPerson?"active":"")} disabled={!selectedRoom} onClick={toggleFirstPerson}><Eye size={15}/>{firstPerson?"退出室内视角":"进入室内视角"}</button><button className={"tool-button "+(autoRotate?"active":"")} onClick={toggleAutoRotate}><RotateCcw size={15}/>自动环绕</button><button className={"tool-button "+(exploded?"active":"")} onClick={toggleExploded}><Layers3 size={15}/>楼层拆解</button><button className={"tool-button "+(cutaway?"active":"")} onClick={toggleCutaway}><Maximize2 size={15}/>剖切观察</button></div>
     </div>
-    <div className="canvas-wrap"><Canvas shadows fallback={<div className="webgl-fallback">当前浏览器无法创建 WebGL 场景，请启用硬件加速或更换现代浏览器。</div>} camera={{position:[13,11,15],fov:42}} dpr={[1,1.5]}><BuildingPreview onPerformance={setPerfStats}/></Canvas><div className="canvas-label"><span className="live-dot"/>3D 场景预览</div>{perfStats&&<div className="perf-monitor">FPS {perfStats.fps} · Draw {perfStats.calls} · Tri {perfStats.triangles.toLocaleString()}<br/>Geo {perfStats.geometries} · Tex {perfStats.textures} · DPR {perfStats.pixelRatio.toFixed(2)} · {perfStats.webgl2?"WebGL2":"WebGL1"}<br/>Max texture {perfStats.maxTextureSize}px</div>}<div className="canvas-hint">左键旋转 · 滚轮缩放 · 右键平移</div><div className="model-warning">ROOM PLAN · 首轮房间分区</div></div>
+    <div className="canvas-wrap"><Canvas shadows gl={{toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} fallback={<div className="webgl-fallback">当前浏览器无法创建 WebGL 场景，请启用硬件加速或更换现代浏览器。</div>} camera={{position:[13,11,15],fov:42}} dpr={[1,1.5]}><BuildingPreview onPerformance={setPerfStats}/></Canvas><div className="canvas-label"><span className="live-dot"/>3D 场景预览</div>{perfStats&&<div className="perf-monitor">FPS {perfStats.fps} · Draw {perfStats.calls} · Tri {perfStats.triangles.toLocaleString()}<br/>Geo {perfStats.geometries} · Tex {perfStats.textures} · DPR {perfStats.pixelRatio.toFixed(2)} · {perfStats.webgl2?"WebGL2":"WebGL1"}<br/>Max texture {perfStats.maxTextureSize}px</div>}<div className="canvas-hint">左键旋转 · 滚轮缩放 · 右键平移</div><div className="model-warning">ROOM PLAN · 首轮房间分区</div></div>
     <div className="viewer-footer"><span><Sun size={14}/>Balanced 渲染策略</span><span>单位：m</span><span>楼层：F1 / F2 / F3</span></div>
    </section>
    <aside className="details-panel">
