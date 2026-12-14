@@ -51,14 +51,15 @@ function CoffeeTable({x,z}:{x:number;z:number}) {
 }
 function LivingRoom({x,z,width,depth}:{x:number;z:number;width:number;depth:number}) {
   const scale=Math.min(1,width/4.1,depth/3.6);
+  const mediaWallZ = -depth/(2*scale) + 0.07;
   return <group position={[x,0,z]} scale={scale} name="LIVING_ROOM_SCENE">
     <mesh position={[0,0.018,0.12]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[3.35,2.55]}/><meshStandardMaterial color="#8b7968" map={surfaceTexture("rug")} roughness={0.98}/></mesh>
     {/* Media wall, low console and flat-screen television. */}
-    <mesh position={[0,1.45,-1.42]}><boxGeometry args={[2.75,2.65,0.12]}/><meshStandardMaterial color="#80634a" map={surfaceTexture("wood")} bumpMap={surfaceTexture("wood")} bumpScale={0.018} roughness={0.72}/></mesh>
-    <mesh position={[0,0.42,-1.29]} castShadow><boxGeometry args={[2.35,0.72,0.42]}/><meshStandardMaterial color="#82694f" map={surfaceTexture("wood")} bumpMap={surfaceTexture("wood")} bumpScale={0.012} roughness={0.68}/></mesh>
-    {[-0.72,0,0.72].map(px=><mesh key={px} position={[px,0.43,-1.07]}><boxGeometry args={[0.018,0.48,0.018]}/><meshStandardMaterial color="#d0b58b" metalness={0.45}/></mesh>)}
-    <mesh position={[0,1.58,-1.32]} castShadow><boxGeometry args={[1.72,0.98,0.075]}/><meshStandardMaterial color="#15191b" metalness={0.18} roughness={0.2}/></mesh>
-    <mesh position={[0,1.58,-1.275]}><boxGeometry args={[1.62,0.88,0.012]}/><meshStandardMaterial color="#29343a" emissive="#111d25" emissiveIntensity={0.12} roughness={0.18}/></mesh>
+    <mesh position={[0,1.45,mediaWallZ]}><boxGeometry args={[2.75,2.65,0.12]}/><meshStandardMaterial color="#80634a" map={surfaceTexture("wood")} bumpMap={surfaceTexture("wood")} bumpScale={0.018} roughness={0.72}/></mesh>
+    <mesh position={[0,0.42,mediaWallZ+0.27]} castShadow><boxGeometry args={[2.35,0.72,0.42]}/><meshStandardMaterial color="#82694f" map={surfaceTexture("wood")} bumpMap={surfaceTexture("wood")} bumpScale={0.012} roughness={0.68}/></mesh>
+    {[-0.72,0,0.72].map(px=><mesh key={px} position={[px,0.43,mediaWallZ+0.48]}><boxGeometry args={[0.018,0.48,0.018]}/><meshStandardMaterial color="#d0b58b" metalness={0.45}/></mesh>)}
+    <mesh position={[0,1.58,mediaWallZ+0.11]} castShadow><boxGeometry args={[1.72,0.98,0.075]}/><meshStandardMaterial color="#15191b" metalness={0.18} roughness={0.2}/></mesh>
+    <mesh position={[0,1.58,mediaWallZ+0.155]}><boxGeometry args={[1.62,0.88,0.012]}/><meshStandardMaterial color="#29343a" emissive="#111d25" emissiveIntensity={0.12} roughness={0.18}/></mesh>
     <Sofa x={0} z={0.55}/>
     <CoffeeTable x={0} z={-0.48}/>
     <mesh position={[-1.55,0.82,0.5]}><cylinderGeometry args={[0.28,0.32,1.64,18]}/><meshStandardMaterial color="#6f8066" roughness={0.95}/></mesh>
