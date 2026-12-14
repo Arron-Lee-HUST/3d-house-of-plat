@@ -1,6 +1,6 @@
 import {useEffect, useRef} from "react";
 import {useThree} from "@react-three/fiber";
-import {ContactShadows, Environment, Grid, OrbitControls} from "@react-three/drei";
+import {ContactShadows, Environment, Grid, OrbitControls, PointerLockControls} from "@react-three/drei";
 import * as THREE from "three";
 import type {OrbitControls as OrbitControlsImpl} from "three-stdlib";
 import ArchitecturalShell from "./ArchitecturalShell";
@@ -14,6 +14,7 @@ function CameraController() {
   const preset = useViewerStore((state) => state.cameraPreset);
   const autoRotate = useViewerStore((state) => state.autoRotate);
   const selectedRoomId = useViewerStore((state) => state.selectedRoomId);
+  const firstPerson = useViewerStore((state) => state.firstPerson);
   const {camera} = useThree();
 
   useEffect(() => {
@@ -21,8 +22,14 @@ function CameraController() {
     const room = allRooms.find((item) => item.id === selectedRoomId);
     const floor = room ? getFloorSpec(room.floorId) : null;
     const target = room && floor
-      ? new THREE.Vector3(room.center.x, floor.baseElevation + 1.1, room.center.z)
+      ? new THREE.Vector3(room.center.x, floor.baseElevation + 1.55, room.center.z)
       : new THREE.Vector3(0, 3.4, 0);
+    if (firstPerson) {
+      camera.position.copy(target);
+      camera.lookAt(target.x, target.y, target.z - 1);
+      camera.updateProjectionMatrix();
+      return;
+    }
     const offsets = {
       default: new THREE.Vector3(13, 9, 14),
       front: new THREE.Vector3(0, 5.5, 18),
@@ -32,9 +39,9 @@ function CameraController() {
     camera.position.copy(target.clone().add(offsets[preset]));
     controls.current.target.copy(target);
     controls.current.update();
-  }, [camera, preset, selectedRoomId]);
+  }, [camera, preset, selectedRoomId, firstPerson]);
 
-  return <OrbitControls ref={controls} makeDefault autoRotate={autoRotate} autoRotateSpeed={0.65} enableDamping dampingFactor={0.08} minDistance={3} maxDistance={48} maxPolarAngle={Math.PI * 0.49} />;
+  return firstPerson ? <PointerLockControls selector=".canvas-wrap" /> : <OrbitControls ref={controls} makeDefault autoRotate={autoRotate} autoRotateSpeed={0.65} enableDamping dampingFactor={0.08} minDistance={3} maxDistance={48} maxPolarAngle={Math.PI * 0.49} />;
 }
 
 export default function BuildingPreview() {
