@@ -56,7 +56,8 @@ const firstFloorRooms = [
 ];
 const secondFloorRooms = [
   makeRoom("F2","F2-bedroom-nw","卧室",[[539,231],[654,231],[654,369],[539,369]],[596,298],0),
-  makeRoom("F2","F2-bath-nw","卫生间",[[654,231],[753,231],[753,369],[654,369]],[703,300],0),
+  makeRoom("F2","F2-bath-nw","卫生间",[[654,231],[704,231],[704,369],[654,369]],[679,300],0),
+  makeRoom("F2","F2-bath-ne","卫生间",[[704,231],[753,231],[753,369],[704,369]],[728,300],0),
   makeRoom("F2","F2-bedroom-ne","卧室",[[753,231],[878,231],[878,369],[753,369]],[815,300],0),
   makeRoom("F2","F2-study","书房",[[800,388],[878,388],[878,458],[800,458]],[839,423],0),
   makeRoom("F2","F2-bath-sw","卫生间",[[539,458],[654,458],[654,520],[539,520]],[596,489],0),
@@ -67,7 +68,8 @@ const secondFloorRooms = [
 ];
 const thirdFloorRooms = [
   makeRoom("F3","F3-bedroom-nw","卧室",[[539,241],[654,241],[654,378],[539,378]],[596,307],0),
-  makeRoom("F3","F3-bath","卫生间",[[654,241],[753,241],[753,378],[654,378]],[703,309],0),
+  makeRoom("F3","F3-bath-nw","卫生间",[[654,241],[704,241],[704,378],[654,378]],[679,309],0),
+  makeRoom("F3","F3-bath-ne","卫生间",[[704,241],[753,241],[753,378],[704,378]],[728,309],0),
   makeRoom("F3","F3-bedroom-ne","卧室",[[753,241],[878,241],[878,393],[753,393]],[815,310],0),
   makeRoom("F3","F3-study","书房",[[800,393],[878,393],[878,469],[800,469]],[839,431],0),
   makeRoom("F3","F3-bath-sw","卫生间",[[539,469],[654,469],[654,520],[539,520]],[596,494],0),
@@ -210,8 +212,15 @@ export const planOpenings: PlanOpening[] = [
   {id:"F1-door-dining",floorId:"F1",kind:"door",center:fromPlanPixel(700,411.5),width:0.9,height:2.12,sillHeight:0,evidence:"ESTIMATED",note:"门厅进入餐厅的室内门，按调整后的连接墙段估算"},
   {id:"F1-door-bath",floorId:"F1",kind:"door",center:fromPlanPixel(753,430),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"公卫门，按门扇符号估算"},
   {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
+  {id:"F2-ensuite-door-nw",floorId:"F2",kind:"door",center:fromPlanPixel(654,300),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卧室进入独立内卫的通道门"},
+  {id:"F2-ensuite-door-ne",floorId:"F2",kind:"door",center:fromPlanPixel(753,300),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北卧室进入独立内卫的通道门"},
+  {id:"F2-ensuite-door-sw",floorId:"F2",kind:"door",center:fromPlanPixel(596,520),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南卧室进入独立内卫的通道门"},
+  {id:"F2-ensuite-door-se",floorId:"F2",kind:"door",center:fromPlanPixel(815,520),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东南卧室进入独立内卫的通道门"},
   {id:"F2-door-study",floorId:"F2",kind:"door",center:fromPlanPixel(800,425),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
   {id:"F2-door-closet",floorId:"F2",kind:"door",center:fromPlanPixel(704,458),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"衣帽间入口，按门扇符号估算"},
+  {id:"F3-ensuite-door-nw",floorId:"F3",kind:"door",center:fromPlanPixel(654,309),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西北卧室进入独立内卫的通道门"},
+  {id:"F3-ensuite-door-ne",floorId:"F3",kind:"door",center:fromPlanPixel(753,309),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北卧室进入独立内卫的通道门"},
+  {id:"F3-ensuite-door-sw",floorId:"F3",kind:"door",center:fromPlanPixel(596,520),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南卧室进入独立内卫的通道门"},
   {id:"F3-door-study",floorId:"F3",kind:"door",center:fromPlanPixel(800,430),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
   {id:"F1-window-north",floorId:"F1",kind:"window",center:fromPlanPixel(596,241),width:1.55,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗台高度和窗宽待立面核验"},
   {id:"F1-window-east",floorId:"F1",kind:"window",center:fromPlanPixel(878,548),width:1.5,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"东侧窗，窗台高度和窗宽待立面核验"},
