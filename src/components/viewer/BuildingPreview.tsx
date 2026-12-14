@@ -1,6 +1,6 @@
 import {useEffect, useRef} from "react";
 import {useThree} from "@react-three/fiber";
-import {ContactShadows, Environment, Grid, Lightformer, OrbitControls, PointerLockControls} from "@react-three/drei";
+import {ContactShadows, Environment, Grid, OrbitControls, PointerLockControls} from "@react-three/drei";
 import * as THREE from "three";
 import type {OrbitControls as OrbitControlsImpl} from "three-stdlib";
 import ArchitecturalShell from "./ArchitecturalShell";
@@ -57,16 +57,9 @@ export default function BuildingPreview() {
     <>
       <color attach="background" args={["#e9edf0"]} />
       <fog attach="fog" args={["#e9edf0", 30, 75]} />
-      <ambientLight intensity={0.48} />
-      <hemisphereLight args={["#dce9f5", "#8c8174", 0.82]} />
+      <ambientLight intensity={0.72} />
       <directionalLight position={[12, 20, 14]} intensity={2.0} castShadow shadow-mapSize={[2048, 2048]} />
-      {/* Procedural environment: no remote HDRI/CDN request, safe for offline and restricted networks. */}
-      <Environment resolution={256} frames={1} background={false}>
-        <Lightformer form="rect" intensity={2.2} color="#fff1d8" position={[-8, 8, 4]} scale={[10, 8]} />
-        <Lightformer form="rect" intensity={1.6} color="#d8e8ff" position={[8, 5, -5]} scale={[8, 6]} />
-        <Lightformer form="rect" intensity={1.0} color="#ffffff" position={[0, 10, 10]} scale={[12, 5]} />
-        <Lightformer form="circle" intensity={0.8} color="#ffe2bd" position={[0, 3, -10]} scale={4} />
-      </Environment>
+      <Environment preset="city" />
       <group>
         {floors.map((floor) => (
           <ArchitecturalShell key={floor.id} floorId={floor.id}
