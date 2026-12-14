@@ -64,6 +64,15 @@ export default function RoofAssembly({visible,exploded}:Props) {
       <RoofFacet color="#705a52" name="ROOF_CROSS_EAST_RETURN" vertices={[eastMid,highEast,crossRidgeB]}/>
       <RoofEdge start={crossRidgeA} end={crossRidgeB} radius={0.095} name="RIDGE_CAP_FAMILY_12_500M_ELEVATIONS_11_12"/><RoofEdge start={westMid} end={highWest} radius={0.04} name="CROSS_ROOF_WEST_TILE_RIDGE"/><RoofEdge start={eastMid} end={highEast} radius={0.04} name="CROSS_ROOF_EAST_TILE_RIDGE"/>
     </group>
+    <group name="ROOF_CLOSURE_SEALED_SHELL">
+      {/* Continuous underside closes the roof volume so no open ceiling gaps remain. */}
+      <RoofFacet color="#554842" name="ROOF_UNDERSIDE_WEST" vertices={[[west,e-0.055,front],[west,e-0.055,rear],[east,e-0.055,rear]]}/>
+      <RoofFacet color="#554842" name="ROOF_UNDERSIDE_EAST" vertices={[[west,e-0.055,front],[east,e-0.055,rear],[east,e-0.055,front]]}/>
+      {/* End gables close the exposed triangular roof ends beneath the ridge lines. */}
+      <RoofFacet color="#75645b" name="ROOF_FRONT_GABLE_CLOSURE" vertices={[[west,e-0.055,front],[east,e-0.055,front],[midX,lowRidge,front]]}/>
+      <RoofFacet color="#75645b" name="ROOF_REAR_GABLE_WEST_CLOSURE" vertices={[[west,e-0.055,rear],[midX,e-0.055,rear],[crossRidgeA[0],highRidge,rear]]}/>
+      <RoofFacet color="#75645b" name="ROOF_REAR_GABLE_EAST_CLOSURE" vertices={[[midX,e-0.055,rear],[east,e-0.055,rear],[crossRidgeB[0],highRidge,rear]]}/>
+    </group>
     <group name="ROOF_EAVES_AND_INTERSECTIONS">
       <RoofEdge start={westFront} end={westRear} radius={0.075} name="EAVE_WEST_9_500M"/>
       <RoofEdge start={eastFront} end={eastRear} name="EAVE_EAST_9_500M"/>
