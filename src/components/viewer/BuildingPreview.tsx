@@ -68,7 +68,7 @@ export default function BuildingPreview() {
             onSelectRoom={(roomId) => selectRoom(roomId, floor.id)} />
         ))}
         <RoofAssembly visible={visible.F3} exploded={exploded} />
-        <FacadeDetails visible={visible.F1 && visible.F2 && visible.F3} />
+        <FacadeDetails visible={visible.F1 && visible.F2 && visible.F3} exploded={exploded} />
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.02, 0]} receiveShadow>
         <planeGeometry args={[100, 100]} />
