@@ -3,6 +3,7 @@ import * as THREE from "three";
 import {floorPlans, interiorWallSegments, planOpenings} from "../../data/floor-plans";
 import WallSegment from "./WallSegment";
 import Staircase from "./Staircase";
+import FurnitureLayout from "./FurnitureLayout";
 import {getFloorSpec, modelSpec} from "../../data/model-spec";
 import type {FloorId} from "../../state/viewer-store";
 
@@ -59,6 +60,7 @@ export default function ArchitecturalShell({floorId, visible, exploded, cutaway,
         <primitive object={slabMaterial} attach="material" />
       </mesh>
       <Staircase floorId={floorId} baseElevation={0} topElevation={wallHeight} visible={visible} cutaway={cutaway} />
+      <FurnitureLayout floorId={floorId} visible={visible} />
       {plan.rooms.map((room, index) => {
         const selected = selectedRoomId === room.id;
         return (
