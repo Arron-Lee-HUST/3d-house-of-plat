@@ -68,14 +68,14 @@ function Table({x,z,width=4.8,depth=3.8}:{x:number;z:number;width?:number;depth?
   const chairs=Array.from({length:6},(_,i)=>i*Math.PI/3);
   return <group position={[x,0,z]} scale={scale} name="LUXURY_ROUND_DINING_SET">
     {/* Sculptural round dining table: walnut apron, stone top and brass detailing. */}
-    <mesh position={[0,0.755,0]} castShadow><cylinderGeometry args={[0.91,0.91,0.105,64]}/><meshStandardMaterial color="#eee8dc" roughness={0.28} metalness={0.04}/></mesh>
-    <mesh position={[0,0.695,0]}><cylinderGeometry args={[0.875,0.875,0.035,64]}/><meshStandardMaterial color="#76513a" roughness={0.42}/></mesh>
-    <mesh position={[0,0.817,0]}><cylinderGeometry args={[0.885,0.885,0.012,64]}/><meshStandardMaterial color="#c4a36b" metalness={0.72} roughness={0.24}/></mesh>
-    <mesh position={[0,0.365,0]} castShadow><cylinderGeometry args={[0.19,0.34,0.62,32]}/><meshStandardMaterial color="#76513a" roughness={0.38}/></mesh>
-    <mesh position={[0,0.075,0]}><cylinderGeometry args={[0.48,0.48,0.09,48]}/><meshStandardMaterial color="#60432f" roughness={0.42}/></mesh>
-    <mesh position={[0,0.79,0]}><cylinderGeometry args={[0.19,0.19,0.018,48]}/><meshStandardMaterial color="#c4a36b" metalness={0.72} roughness={0.22}/></mesh>
+    <mesh position={[0,0.755,0]} castShadow><cylinderGeometry args={[1.15,1.15,0.12,64]}/><meshStandardMaterial color="#eee8dc" roughness={0.26} metalness={0.04}/></mesh>
+    <mesh position={[0,0.685,0]}><cylinderGeometry args={[1.105,1.105,0.04,64]}/><meshStandardMaterial color="#76513a" roughness={0.4}/></mesh>
+    <mesh position={[0,0.824,0]}><cylinderGeometry args={[1.12,1.12,0.014,64]}/><meshStandardMaterial color="#c4a36b" metalness={0.72} roughness={0.22}/></mesh>
+    <mesh position={[0,0.365,0]} castShadow><cylinderGeometry args={[0.22,0.38,0.62,32]}/><meshStandardMaterial color="#76513a" roughness={0.36}/></mesh>
+    <mesh position={[0,0.075,0]}><cylinderGeometry args={[0.52,0.52,0.09,48]}/><meshStandardMaterial color="#60432f" roughness={0.4}/></mesh>
+    <mesh position={[0,0.79,0]}><cylinderGeometry args={[0.22,0.22,0.018,48]}/><meshStandardMaterial color="#c4a36b" metalness={0.72} roughness={0.22}/></mesh>
     {/* Six upholstered dining chairs arranged evenly around the circular table. */}
-    {chairs.map((angle,i)=><group key={i} position={[Math.cos(angle)*1.28,0,Math.sin(angle)*1.28]} rotation={[0,-angle-Math.PI/2,0]}>
+    {chairs.map((angle,i)=><group key={i} position={[Math.cos(angle)*1.55,0,Math.sin(angle)*1.55]} rotation={[0,-angle-Math.PI/2,0]}>
       <mesh position={[0,0.47,0]} castShadow><boxGeometry args={[0.49,0.13,0.48]}/><meshStandardMaterial color="#b6a18b" roughness={0.82}/></mesh>
       <mesh position={[0,0.79,-0.19]} castShadow><boxGeometry args={[0.49,0.66,0.13]}/><meshStandardMaterial color="#9d8974" roughness={0.88}/></mesh>
       <mesh position={[0,0.555,0.025]}><boxGeometry args={[0.43,0.055,0.4]}/><meshStandardMaterial color="#d0c1ad" roughness={0.92}/></mesh>
@@ -195,7 +195,7 @@ export default function FurnitureLayout({floorId,visible}:Props) {
         </group>;
       }
       if(room.name==="客厅") return <LivingRoom key={room.id} x={x} z={z} width={width} depth={depth}/>;
-      if(room.name==="餐厅") return <Table key={room.id} x={x} z={z} width={Math.min(1.55,width*0.52)} depth={Math.min(0.82,depth*0.42)}/>;
+      if(room.name==="餐厅") return <Table key={room.id} x={x} z={z} width={Math.min(3.8,width)} depth={Math.min(3.0,depth)}/>;
       if(room.name==="茶室") return <TeaRoom key={room.id} x={x} z={z}/>;
       if(room.name==="厨房") {
         const kitchenScale=Math.min(1,(width-0.2)/3.43,(depth-0.2)/1.59);
