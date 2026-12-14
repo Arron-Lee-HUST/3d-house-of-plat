@@ -165,7 +165,7 @@ export interface PlanOpening {
  * can be cross-checked. The openings are deliberately limited to clearly legible examples.
  */
 export const planOpenings: PlanOpening[] = [
-  {id:"F1-main-entrance",floorId:"F1",kind:"door",center:{x:1.0,z:0},width:1.72,height:2.32,sillHeight:0,evidence:"ESTIMATED",note:"前立面主入口双扇玻璃门，按立面视觉定位估算，需与门洞尺寸复核"},
+  {id:"F1-main-entrance",floorId:"F1",kind:"door",center:{x:1.35,z:11.78},width:1.72,height:2.32,sillHeight:0,evidence:"ESTIMATED",note:"一层南侧（平面图下侧）主入口，门内为门厅；位置按PDF第5页入口及门厅关系校正，门洞宽度仍需复核"},
   {id:"F1-door-bedroom",floorId:"F1",kind:"door",center:fromPlanPixel(654,350),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"卧室门，按门扇符号估算"},
   {id:"F1-door-bath",floorId:"F1",kind:"door",center:fromPlanPixel(753,430),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"公卫门，按门扇符号估算"},
   {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
