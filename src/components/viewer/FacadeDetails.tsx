@@ -86,7 +86,7 @@ export default function FacadeDetails({visible,exploded=false}:Props) {
     </group>)}
     {levels.map(y=>windowX.map(x=><WindowBay key={"front-"+x+"-"+y} position={[x,y,0.055]}/>))}
     <FrontGlazing y={0.82}/>
-    <EntranceDoor x={1.0} z={-0.18}/>
+    <EntranceDoor x={1.35} z={11.78}/>
     {levels.map(y=>windowX.map(x=><WindowBay key={"rear-"+x+"-"+y} position={[x,y,13.545]}/>))}
     {levels.map(y=>windowZ.map(z=><WindowBay key={"left-"+z+"-"+y} position={[-4.305,y,z]} rotation={Math.PI/2}/>))}
     {levels.map(y=>windowZ.map(z=><WindowBay key={"right-"+z+"-"+y} position={[7.405,y,z]} rotation={Math.PI/2}/>))}
