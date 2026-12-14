@@ -5,14 +5,14 @@ interface Props { visible:boolean; exploded:boolean }
 
 /**
  * Simplified hipped roof mass traced from roof plan (PDF p.7) and elevations (pp.8-11).
- * The roof plan/elevations show more than one ridge condition; this mass uses 12.000m
- * as a provisional primary ridge and deliberately does not resolve the 12.500m callout.
+ * The selected visualization baseline uses the larger 12.500m roof peak.
+ * This is a single provisional mass, not a resolved set of intersecting roof planes.
  */
 export default function RoofAssembly({visible,exploded}:Props) {
   const geometry=useMemo(()=>{
     const x0=-4.35,x1=7.45,z0=-0.42,z1=14.02;
     const cx=(x0+x1)/2,cz=(z0+z1)/2;
-    const ridgeA=new THREE.Vector3(cx-1.8,12.0,cz);
+    const ridgeA=new THREE.Vector3(cx-1.8,12.5,cz);
     const ridgeB=new THREE.Vector3(cx+1.8,12.0,cz);
     const nw=new THREE.Vector3(x0,9.5,z0),ne=new THREE.Vector3(x1,9.5,z0);
     const se=new THREE.Vector3(x1,9.5,z1),sw=new THREE.Vector3(x0,9.5,z1);
