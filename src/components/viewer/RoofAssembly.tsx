@@ -6,9 +6,8 @@ type Point3=[number,number,number];
 
 function RoofFacet({vertices,name,color="#66514b"}:{vertices:[Point3,Point3,Point3];name:string;color?:string}) {
   const geometry=useMemo(()=>{
-    const values=vertices.flatMap(v=>v);
     const g=new THREE.BufferGeometry();
-    g.setAttribute("position",new THREE.Float32BufferAttribute(values,3));
+    g.setAttribute("position",new THREE.Float32BufferAttribute(vertices.flatMap(v=>v),3));
     g.computeVertexNormals();
     return g;
   },[vertices]);
@@ -16,55 +15,64 @@ function RoofFacet({vertices,name,color="#66514b"}:{vertices:[Point3,Point3,Poin
     <meshStandardMaterial color={color} roughness={0.88} side={THREE.DoubleSide}/>
   </mesh>;
 }
-
-function RoofRidge({start,end,radius=0.055,name="ESTIMATED_ROOF_EDGE"}:{start:Point3;end:Point3;radius?:number;name?:string}) {
-  const a=new THREE.Vector3(...start),b=new THREE.Vector3(...end);
-  const direction=b.clone().sub(a);
-  const length=direction.length();
-  const quaternion=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),direction.clone().normalize());
-  return <mesh position={a.add(b).multiplyScalar(0.5)} quaternion={quaternion} castShadow name={name}>
-    <cylinderGeometry args={[radius,radius,length,8]}/>
+function RoofEdge({start,end,radius=0.045,name}:{start:Point3;end:Point3;radius?:number;name:string}) {
+  const a=new THREE.Vector3(...start),b=new THREE.Vector3(...end),d=b.clone().sub(a);
+  return <mesh position={a.clone().add(b).multiplyScalar(0.5)} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize())} castShadow name={name}>
+    <cylinderGeometry args={[radius,radius,d.length(),8]}/>
     <meshStandardMaterial color="#4d3c36" roughness={0.82}/>
   </mesh>;
 }
-
 /**
- * Roof planes are separated into named visual zones using the roof-plan/elevation envelope.
- * Their junctions are provisional tracing geometry (ESTIMATED), not a surveyed roof layout.
+ * Roof plan (PDF p.8) is registered to axes 1-6 / A-F.
+ * Elevations p.9-10 identify the 12.000m ridge family; elevations p.11-12
+ * identify the orthogonal 12.500m ridge family. Eaves are 9.500m (p.13).
+ * Individual junction vertices are traced from the raster and remain ESTIMATED.
  */
 export default function RoofAssembly({visible,exploded}:Props) {
-  const yOffset=exploded?1.4:0;
   if(!visible) return null;
-  const eave=9.5;
-  const mainPeak=12.5;
-  const secondaryPeak=12.0;
-  const xWest=-4.35,xRidge=1.55,xEast=7.45;
-  const zFront=-0.42,zRear=14.02,zWingStart=9.15;
-  const frontWest:Point3=[xWest,eave,zFront],frontRidge:Point3=[xRidge,mainPeak,zFront],frontEast:Point3=[xEast,eave,zFront];
-  const rearWest:Point3=[xWest,eave,zRear],rearEast:Point3=[xEast,eave,zRear];
-  const wingRidgeFront:Point3=[xRidge,secondaryPeak,zWingStart],wingRidgeRear:Point3=[xRidge,secondaryPeak,zRear];
-  const wingWest:Point3=[xWest,eave,zWingStart],wingEast:Point3=[xEast,eave,zWingStart];
-  return <group position={[0,yOffset,0]} name="ROOF_ASSEMBLY_ESTIMATED">
-    <group name="ROOF_ZONE_MAIN_GABLE">
-      <RoofFacet name="ROOF_MAIN_WEST_SLOPE" vertices={[frontWest,wingWest,wingRidgeFront]}/>
-      <RoofFacet name="ROOF_MAIN_WEST_SLOPE_FRONT" vertices={[frontWest,wingRidgeFront,frontRidge]}/>
-      <RoofFacet name="ROOF_MAIN_EAST_SLOPE" vertices={[frontEast,wingEast,wingRidgeFront]}/>
-      <RoofFacet name="ROOF_MAIN_EAST_SLOPE_FRONT" vertices={[frontEast,wingRidgeFront,frontRidge]}/>
-      <RoofRidge start={frontRidge} end={wingRidgeFront} radius={0.07} name="ROOF_MAIN_RIDGE_12_5M"/>
+  const lift=exploded?1.4:0;
+  // Plan coordinates are in the same building frame as the floor-plan model:
+  // x: 11.7m axis chain; z: 13.6m section baseline.
+  const e=9.5, lowRidge=12.0, highRidge=12.5;
+  const west=-4.35,east=7.35;
+  const front=-0.3,rear=13.35;
+  const midX=1.5,midZ=6.75;
+  const northRidge:Point3=[midX,lowRidge,front];
+  const northRidgeEnd:Point3=[midX,lowRidge,midZ];
+  const crossRidgeA:Point3=[-0.75,highRidge,midZ];
+  const crossRidgeB:Point3=[4.1,highRidge,midZ];
+  const westFront:Point3=[west,e,front],eastFront:Point3=[east,e,front];
+  const westRear:Point3=[west,e,rear],eastRear:Point3=[east,e,rear];
+  const westMid:Point3=[west,e,midZ],eastMid:Point3=[east,e,midZ];
+  const ridgeWest:Point3=[west,e,midZ],ridgeEast:Point3=[east,e,midZ];
+  const northWest:Point3=[west,e,front],northEast:Point3=[east,e,front];
+  const southWest:Point3=[west,e,rear],southEast:Point3=[east,e,rear];
+  const highWest:Point3=[west,highRidge,midZ],highEast:Point3=[east,highRidge,midZ];
+  const lowWest:Point3=[west,lowRidge,midZ],lowEast:Point3=[east,lowRidge,midZ];
+  return <group position={[0,lift,0]} name="ROOF_ASSEMBLY_DRAWING_REGISTERED_ESTIMATED">
+    <group name="ROOF_ZONE_NORTH_12M">
+      <RoofFacet name="ROOF_NORTH_WEST_PLANE" vertices={[northWest,westMid,northRidgeEnd]}/>
+      <RoofFacet name="ROOF_NORTH_WEST_FRONT_PLANE" vertices={[northWest,northRidgeEnd,northRidge]}/>
+      <RoofFacet name="ROOF_NORTH_EAST_PLANE" vertices={[northEast,eastMid,northRidgeEnd]}/>
+      <RoofFacet name="ROOF_NORTH_EAST_FRONT_PLANE" vertices={[northEast,northRidgeEnd,northRidge]}/>
+      <RoofEdge start={northRidge} end={northRidgeEnd} radius={0.065} name="RIDGE_FAMILY_12_000M_ELEVATIONS_9_10"/>
     </group>
-    <group name="ROOF_ZONE_SECONDARY_REAR">
-      <RoofFacet color="#705a52" name="ROOF_SECONDARY_WEST" vertices={[wingWest,rearWest,wingRidgeRear]}/>
-      <RoofFacet color="#705a52" name="ROOF_SECONDARY_WEST_FRONT" vertices={[wingWest,wingRidgeRear,wingRidgeFront]}/>
-      <RoofFacet color="#705a52" name="ROOF_SECONDARY_EAST" vertices={[wingEast,rearEast,wingRidgeRear]}/>
-      <RoofFacet color="#705a52" name="ROOF_SECONDARY_EAST_FRONT" vertices={[wingEast,wingRidgeRear,wingRidgeFront]}/>
-      <RoofRidge start={wingRidgeFront} end={wingRidgeRear} radius={0.055} name="ROOF_SECONDARY_RIDGE_12M"/>
+    <group name="ROOF_ZONE_CROSS_12_5M">
+      <RoofFacet color="#705a52" name="ROOF_CROSS_WEST_PLANE" vertices={[westMid,westRear,highWest]}/>
+      <RoofFacet color="#705a52" name="ROOF_CROSS_WEST_RETURN" vertices={[westMid,highWest,crossRidgeA]}/>
+      <RoofFacet color="#705a52" name="ROOF_CROSS_EAST_PLANE" vertices={[eastMid,eastRear,highEast]}/>
+      <RoofFacet color="#705a52" name="ROOF_CROSS_EAST_RETURN" vertices={[eastMid,highEast,crossRidgeB]}/>
+      <RoofEdge start={crossRidgeA} end={crossRidgeB} radius={0.065} name="RIDGE_FAMILY_12_500M_ELEVATIONS_11_12"/>
     </group>
-    <group name="ROOF_EAVES_AND_VALLEYS">
-      <RoofRidge start={[xWest,eave,zFront]} end={[xWest,eave,zRear]} radius={0.045} name="ROOF_EAVE_WEST"/>
-      <RoofRidge start={[xEast,eave,zFront]} end={[xEast,eave,zRear]} radius={0.045} name="ROOF_EAVE_EAST"/>
-      <RoofRidge start={[xWest,eave,zWingStart]} end={[xRidge,secondaryPeak,zWingStart]} radius={0.045} name="ROOF_VALLEY_ESTIMATED"/>
-      <RoofRidge start={[xEast,eave,zWingStart]} end={[xRidge,secondaryPeak,zWingStart]} radius={0.045} name="ROOF_VALLEY_ESTIMATED"/>
-      <RoofRidge start={[xRidge,mainPeak,zRear]} end={[xRidge,secondaryPeak,zWingStart]} radius={0.04} name="ROOF_RIDGE_TRANSITION_ESTIMATED"/>
+    <group name="ROOF_EAVES_AND_INTERSECTIONS">
+      <RoofEdge start={westFront} end={westRear} name="EAVE_WEST_9_500M"/>
+      <RoofEdge start={eastFront} end={eastRear} name="EAVE_EAST_9_500M"/>
+      <RoofEdge start={westFront} end={eastFront} name="EAVE_FRONT_9_500M"/>
+      <RoofEdge start={westRear} end={eastRear} name="EAVE_REAR_9_500M"/>
+      <RoofEdge start={westMid} end={crossRidgeA} name="HIP_OR_VALLEY_WEST_ESTIMATED"/>
+      <RoofEdge start={eastMid} end={crossRidgeB} name="HIP_OR_VALLEY_EAST_ESTIMATED"/>
+      <RoofEdge start={northRidgeEnd} end={crossRidgeA} name="RIDGE_JUNCTION_WEST_ESTIMATED"/>
+      <RoofEdge start={northRidgeEnd} end={crossRidgeB} name="RIDGE_JUNCTION_EAST_ESTIMATED"/>
     </group>
   </group>;
 }
