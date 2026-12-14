@@ -27,9 +27,11 @@ const fromPlanPixel = (px: number, py: number): PlanPoint => ({
   z: Number(((py - 241) / 33.24).toFixed(3)),
 });
 const polygon = (points: [number, number][]) => points.map(([x, y]) => fromPlanPixel(x, y));
-const makeRoom = (floorId: FloorId, id: string, name: string, points: [number, number][], center: [number, number], areaM2: number): PlanRoom => ({
-  id, floorId, name, polygon: polygon(points), center: fromPlanPixel(...center), areaM2, evidence: "ESTIMATED",
-});
+const polygonArea = (points: PlanPoint[]) => Math.abs(points.reduce((sum, point, index) => { const next=points[(index+1)%points.length]; return sum + point.x*next.z-next.x*point.z; }, 0)) / 2;
+const makeRoom = (floorId: FloorId, id: string, name: string, points: [number, number][], center: [number, number], _areaM2: number): PlanRoom => {
+  const roomPolygon=polygon(points);
+  return { id, floorId, name, polygon: roomPolygon, center: fromPlanPixel(...center), areaM2: polygonArea(roomPolygon), evidence: "ESTIMATED" };
+};
 const basementRooms = [
   makeRoom("B1","B1-basement","地下室",[[539,241],[878,241],[878,630],[768,630],[768,693],[641,693],[641,630],[539,630],[539,469],[510,469],[510,378],[539,378]],[708,440],137.93),
 ];
