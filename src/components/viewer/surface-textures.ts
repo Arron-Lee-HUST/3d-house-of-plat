@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-type SurfaceKind = "plaster" | "roof" | "concrete" | "wood" | "stone" | "fabric" | "rug" | "marble";
+type SurfaceKind = "plaster" | "roof" | "concrete" | "wood" | "stone" | "fabric" | "rug" | "marble" | "stair";
 
 const cache = new Map<SurfaceKind, THREE.CanvasTexture>();
 
@@ -16,7 +16,7 @@ function createSurface(kind:SurfaceKind) {
   const ctx=canvas.getContext("2d");
   if(!ctx) throw new Error("Canvas 2D context unavailable for procedural material");
   const random=seededNoise(kind.length*9127+41);
-  const base:Record<SurfaceKind,string>={plaster:"#d8d2c7",roof:"#68534b",concrete:"#aaa9a2",wood:"#80634a",stone:"#bdb5a8",fabric:"#b7aa99",rug:"#817568",marble:"#d8d3c9"};
+  const base:Record<SurfaceKind,string>={plaster:"#d8d2c7",roof:"#68534b",concrete:"#aaa9a2",wood:"#80634a",stone:"#bdb5a8",fabric:"#b7aa99",rug:"#817568",marble:"#d8d3c9",stair:"#d9d1c4"};
   ctx.fillStyle=base[kind]; ctx.fillRect(0,0,size,size);
 
   if(kind==="roof") {
@@ -54,6 +54,19 @@ function createSurface(kind:SurfaceKind) {
     if(kind==="rug") {
       ctx.strokeStyle="rgba(220,205,180,0.32)";ctx.lineWidth=5;ctx.strokeRect(12,12,size-24,size-24);
       ctx.strokeStyle="rgba(45,35,28,0.18)";ctx.lineWidth=2;ctx.strokeRect(22,22,size-44,size-44);
+    }
+  } else if(kind==="stair") {
+    // Fine, low-contrast mineral grain for a warm limestone stair finish.
+    for(let i=0;i<11000;i++) {
+      const v=random(),alpha=0.018+v*0.045;
+      ctx.fillStyle=v>0.52?"rgba(255,252,245,"+alpha+")":"rgba(92,82,68,"+alpha+")";
+      const x=random()*size,y=random()*size,r=0.35+random()*1.1;
+      ctx.fillRect(x,y,r,r);
+    }
+    for(let i=0;i<24;i++) {
+      const y=random()*size;
+      ctx.strokeStyle="rgba(120,108,91,0.025)";ctx.lineWidth=0.6;
+      ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(160,y-4,350,y+5,size,y+(random()-.5)*8);ctx.stroke();
     }
   } else if(kind==="marble") {
     for(let i=0;i<24;i++) {
