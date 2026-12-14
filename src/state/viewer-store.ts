@@ -22,7 +22,7 @@ interface ViewerState {
 }
 const allVisible=():Record<FloorId,boolean>=>({B1:false,F1:true,F2:true,F3:true});
 export const useViewerStore=create<ViewerState>((set)=>({
- visibleFloors:allVisible(),roofVisible:false,exploded:false,autoRotate:false,cutaway:false,cameraPreset:"default",selectedRoomId:null,firstPerson:false,
+ visibleFloors:allVisible(),roofVisible:true,exploded:false,autoRotate:false,cutaway:false,cameraPreset:"default",selectedRoomId:null,firstPerson:false,
  setFloorVisible:(floor,visible)=>set(s=>({visibleFloors:{...s.visibleFloors,[floor]:visible},...(floor==="F3"&&visible?{roofVisible:false}:{})})),
  setRoofVisible:(roofVisible)=>set({roofVisible}),
  toggleExploded:()=>set(s=>({exploded:!s.exploded})),
