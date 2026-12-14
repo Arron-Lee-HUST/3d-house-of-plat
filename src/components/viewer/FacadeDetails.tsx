@@ -44,12 +44,26 @@ const levels=[1.85,5.0,7.85];
 
 function EntranceDoor({x=1.0,z=-0.16}:{x?:number;z?:number}) {
   return <group position={[x,0,z]} name="FRONT_MAIN_ENTRANCE_DOOR_ESTIMATED">
-    <mesh position={[0,1.16,0]} castShadow><boxGeometry args={[1.72,2.32,0.12]}/><meshStandardMaterial color="#5b4639" roughness={0.72}/></mesh>
     {[-0.405,0.405].map(xi=><mesh key={xi} position={[xi,1.15,0.075]}><boxGeometry args={[0.76,2.12,0.035]}/><meshPhysicalMaterial color="#91b9c5" roughness={0.18} metalness={0.12} transparent opacity={0.68}/></mesh>)}
     {[-0.86,0,0.86].map(xi=><mesh key={"frame"+xi} position={[xi,1.16,0.12]}><boxGeometry args={[0.065,2.38,0.13]}/><meshStandardMaterial color="#ded6c9" metalness={0.2} roughness={0.45}/></mesh>)}
     <mesh position={[0,2.36,0.12]}><boxGeometry args={[1.84,0.12,0.16]}/><meshStandardMaterial color="#ded6c9" roughness={0.5}/></mesh>
     <mesh position={[0.62,1.08,0.16]}><sphereGeometry args={[0.045,12,12]}/><meshStandardMaterial color="#c6a66d" metalness={0.7}/></mesh>
     <mesh position={[0,0.025,0.18]}><boxGeometry args={[1.95,0.05,0.42]}/><meshStandardMaterial color="#a99b88" roughness={0.8}/></mesh>
+  </group>;
+}
+
+function EntranceStairs({x=1.35,z=13.15}:{x?:number;z?:number}) {
+  const steps = [
+    {depth:0.42, height:0.09, offset:0.22},
+    {depth:0.42, height:0.16, offset:0.64},
+    {depth:0.42, height:0.23, offset:1.06},
+  ];
+  return <group position={[x,0,z+0.08]} name="FRONT_ENTRANCE_STEPS_ESTIMATED">
+    <mesh position={[0,-0.025,0.02]} receiveShadow><boxGeometry args={[2.35,0.05,0.5]}/><meshStandardMaterial color="#b7afa2" map={surfaceTexture("stone")} roughness={0.9}/></mesh>
+    {steps.map((step,index)=><mesh key={index} position={[0,-step.height/2,step.offset]} castShadow receiveShadow>
+      <boxGeometry args={[2.15,step.height,step.depth]}/>
+      <meshStandardMaterial color="#c9c1b4" map={surfaceTexture("stone")} bumpMap={surfaceTexture("stone")} bumpScale={0.012} roughness={0.92}/>
+    </mesh>)}
   </group>;
 }
 function FrontGlazing({y=0.82}:{y?:number}) {
@@ -87,6 +101,7 @@ export default function FacadeDetails({visible,exploded=false}:Props) {
     {levels.map(y=>windowX.map(x=><WindowBay key={"front-"+x+"-"+y} position={[x,y,0.055]}/>))}
     <FrontGlazing y={0.82}/>
     <EntranceDoor x={1.35} z={13.15}/>
+    <EntranceStairs x={1.35} z={13.15}/>
     {levels.map(y=>windowX.map(x=><WindowBay key={"rear-"+x+"-"+y} position={[x,y,13.545]}/>))}
     {levels.map(y=>windowZ.map(z=><WindowBay key={"left-"+z+"-"+y} position={[-4.305,y,z]} rotation={Math.PI/2}/>))}
     {levels.map(y=>windowZ.map(z=><WindowBay key={"right-"+z+"-"+y} position={[7.405,y,z]} rotation={Math.PI/2}/>))}
