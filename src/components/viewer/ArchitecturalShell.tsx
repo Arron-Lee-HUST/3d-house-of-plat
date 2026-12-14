@@ -7,6 +7,7 @@ import Staircase from "./Staircase";
 import FurnitureLayout from "./FurnitureLayout";
 import TerraceRailing from "./TerraceRailing";
 import {getFloorSpec, modelSpec} from "../../data/model-spec";
+import {surfaceTexture} from "./surface-textures";
 import type {FloorId} from "../../state/viewer-store";
 
 interface Props {
