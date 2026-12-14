@@ -95,7 +95,8 @@ function KitchenLayout({x,z}:{x:number;z:number}) {
     <mesh position={[1.62,1.05,0.56]}><boxGeometry args={[0.018,0.38,0.035]}/><meshStandardMaterial color="#747d80" metalness={0.75}/></mesh>
   </group>;
 }
-\nexport default function FurnitureLayout({floorId,visible}:Props) {
+
+export default function FurnitureLayout({floorId,visible}:Props) {
   if(!visible) return null;
   const rooms=floorPlans[floorId].rooms;
   return <group name={floorId+"_FURNITURE_ESTIMATED"}>
