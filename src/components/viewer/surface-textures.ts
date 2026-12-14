@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-type SurfaceKind = "plaster" | "roof" | "concrete" | "wood" | "stone";
+type SurfaceKind = "plaster" | "roof" | "concrete" | "wood" | "stone" | "fabric" | "rug" | "marble";
 
 const cache = new Map<SurfaceKind, THREE.CanvasTexture>();
 
@@ -16,7 +16,7 @@ function createSurface(kind:SurfaceKind) {
   const ctx=canvas.getContext("2d");
   if(!ctx) throw new Error("Canvas 2D context unavailable for procedural material");
   const random=seededNoise(kind.length*9127+41);
-  const base:Record<SurfaceKind,string>={plaster:"#d8d2c7",roof:"#68534b",concrete:"#aaa9a2",wood:"#80634a",stone:"#bdb5a8"};
+  const base:Record<SurfaceKind,string>={plaster:"#d8d2c7",roof:"#68534b",concrete:"#aaa9a2",wood:"#80634a",stone:"#bdb5a8",fabric:"#b7aa99",rug:"#817568",marble:"#d8d3c9"};
   ctx.fillStyle=base[kind]; ctx.fillRect(0,0,size,size);
 
   if(kind==="roof") {
@@ -42,6 +42,25 @@ function createSurface(kind:SurfaceKind) {
       ctx.bezierCurveTo(140,y-12,360,y+14,size,y+(random()-.5)*20);ctx.stroke();
     }
     for(let i=0;i<8;i++){ctx.strokeStyle="rgba(38,24,14,0.12)";ctx.beginPath();ctx.ellipse(random()*size,random()*size,8+random()*22,3+random()*8,0,0,Math.PI*2);ctx.stroke();}
+  } else if(kind==="fabric" || kind==="rug") {
+    for(let i=0;i<9000;i++) {
+      const x=random()*size,y=random()*size,a=0.025+random()*0.075;
+      ctx.strokeStyle=random()>0.5?"rgba(255,255,255,"+a+")":"rgba(38,31,25,"+a+")";
+      ctx.lineWidth=0.45+random()*0.7;ctx.beginPath();
+      if(random()>0.5){ctx.moveTo(x,y);ctx.lineTo(x+2+random()*3,y+0.25);}
+      else {ctx.moveTo(x,y);ctx.lineTo(x+0.25,y+2+random()*3);}
+      ctx.stroke();
+    }
+    if(kind==="rug") {
+      ctx.strokeStyle="rgba(220,205,180,0.32)";ctx.lineWidth=5;ctx.strokeRect(12,12,size-24,size-24);
+      ctx.strokeStyle="rgba(45,35,28,0.18)";ctx.lineWidth=2;ctx.strokeRect(22,22,size-44,size-44);
+    }
+  } else if(kind==="marble") {
+    for(let i=0;i<24;i++) {
+      let x=random()*size,y=random()*size;ctx.beginPath();ctx.moveTo(x,y);
+      for(let j=0;j<7;j++){x+=12+random()*28;y+=(random()-.5)*18;ctx.lineTo(x,y);}
+      ctx.strokeStyle="rgba(105,99,89,"+(0.035+random()*0.09)+")";ctx.lineWidth=0.6+random()*1.5;ctx.stroke();
+    }
   } else {
     const count=kind==="plaster"?13000:9000;
     for(let i=0;i<count;i++) {
