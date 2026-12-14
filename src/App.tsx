@@ -15,6 +15,8 @@ const floorNames:Record<FloorId,string>={B1:"地下室（已移除）",F1:"一�
 export default function App(){
  const [perfStats,setPerfStats]=useState<PerformanceSnapshot|null>(null);
  const visibleFloors=useViewerStore(s=>s.visibleFloors);
+ const roofVisible=useViewerStore(s=>s.roofVisible);
+ const setRoofVisible=useViewerStore(s=>s.setRoofVisible);
  const setFloorVisible=useViewerStore(s=>s.setFloorVisible);
  const exploded=useViewerStore(s=>s.exploded);
  const toggleExploded=useViewerStore(s=>s.toggleExploded);
@@ -34,7 +36,7 @@ export default function App(){
   <div className="workspace">
    <aside className="sidebar">
     <section className="panel-section"><div className="section-heading"><Layers3 size={16}/><span>楼层管理</span></div><p className="muted-copy">选择要展示的楼层</p>
-     <div className="floor-list">{floors.filter(f=>f.id!=="B1").map(f=><button className={"floor-row "+(visibleFloors[f.id]?"selected":"")} key={f.id} onClick={()=>setFloorVisible(f.id as FloorId,!visibleFloors[f.id])}><span className="floor-code">{f.id}</span><span className="floor-name">{f.label}</span><span className="floor-toggle">{visibleFloors[f.id]?<Eye size={15}/>:<EyeOff size={15}/>}</span></button>)}</div>
+     <div className="floor-list">{floors.filter(f=>f.id!=="B1").map(f=><button className={"floor-row "+(visibleFloors[f.id]?"selected":"")} key={f.id} onClick={()=>setFloorVisible(f.id as FloorId,!visibleFloors[f.id])}><span className="floor-code">{f.id}</span><span className="floor-name">{f.label}</span><span className="floor-toggle">{visibleFloors[f.id]?<Eye size={15}/>:<EyeOff size={15}/>}</span></button>)}<button className={"floor-row "+(roofVisible?"selected":"")} onClick={()=>setRoofVisible(!roofVisible)}><span className="floor-code">RF</span><span className="floor-name">屋顶（独立层）</span><span className="floor-toggle">{roofVisible?<Eye size={15}/>:<EyeOff size={15}/>}</span></button></div>
      <button className="text-button" onClick={showAllFloors}><RotateCcw size={13}/>显示全部并合并</button>
     </section>
     <section className="panel-section"><div className="section-heading"><Home size={16}/><span>房间导航</span></div>
