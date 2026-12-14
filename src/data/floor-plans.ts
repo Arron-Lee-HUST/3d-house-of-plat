@@ -47,11 +47,11 @@ const basementRooms = [
 const firstFloorRooms = [
   makeRoom("F1","F1-bedroom","卧室",[[539,241],[654,241],[654,378],[539,378]],[596,306],0),
   makeRoom("F1","F1-kitchen","厨房",[[753,241],[878,241],[878,294],[753,294]],[815,266],0),
-  makeRoom("F1","F1-dining","餐厅",[[753,294],[878,294],[878,393],[753,393]],[815,343],0),
+  makeRoom("F1","F1-dining","餐厅",[[700,430],[753,393],[878,393],[878,294],[753,294],[700,294]],[815,343],0),
   makeRoom("F1","F1-bath","公卫",[[753,393],[878,393],[878,469],[753,469]],[815,430],0),
   makeRoom("F1","F1-tea","茶室",[[539,469],[654,469],[654,630],[539,630]],[596,548],0),
   makeRoom("F1","F1-living","客厅",[[753,469],[878,469],[878,630],[753,630]],[815,548],0),
-  makeRoom("F1","F1-entry","门厅",[[654,393],[753,393],[753,630],[654,630]],[703,510],0),
+  makeRoom("F1","F1-entry","门厅",[[654,393],[700,393],[700,430],[753,430],[753,630],[654,630]],[690,520],0),
   makeRoom("F1","F1-stair","楼梯间",[[510,378],[654,378],[654,469],[510,469]],[580,423],0),
 ];
 const secondFloorRooms = [
@@ -178,6 +178,13 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
       result.push({id:`${floor.id}-partition-${result.length}`,floorId:floor.id,start,end,thickness:0.12,height:2.6,evidence:"ESTIMATED"});
     });
   });
+  if(floor.id==="F1") {
+    // Low knee walls create semi-open thresholds between the foyer and adjacent rooms.
+    result.push(
+      {id:"F1-foyer-living-half-wall",floorId:"F1",start:fromPlanPixel(753,500),end:fromPlanPixel(753,550),thickness:0.12,height:1.18,evidence:"ESTIMATED"},
+      {id:"F1-foyer-tea-half-wall",floorId:"F1",start:fromPlanPixel(654,500),end:fromPlanPixel(654,550),thickness:0.12,height:1.18,evidence:"ESTIMATED"},
+    );
+  }
   return result;
 });
 
@@ -200,6 +207,7 @@ export interface PlanOpening {
 export const planOpenings: PlanOpening[] = [
   {id:"F1-main-entrance",floorId:"F1",kind:"door",center:{x:1.35,z:13.15},width:1.72,height:2.32,sillHeight:0,evidence:"ESTIMATED",note:"一层最外侧南向入口，门洞位于门厅外墙边界；进门后进入门厅，位置按PDF第5页入口及门廊关系校正，门洞宽度仍需复核"},
   {id:"F1-door-bedroom",floorId:"F1",kind:"door",center:fromPlanPixel(654,350),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"卧室门，按门扇符号估算"},
+  {id:"F1-door-dining",floorId:"F1",kind:"door",center:fromPlanPixel(700,411.5),width:0.9,height:2.12,sillHeight:0,evidence:"ESTIMATED",note:"门厅进入餐厅的室内门，按调整后的连接墙段估算"},
   {id:"F1-door-bath",floorId:"F1",kind:"door",center:fromPlanPixel(753,430),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"公卫门，按门扇符号估算"},
   {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
   {id:"F2-door-study",floorId:"F2",kind:"door",center:fromPlanPixel(800,425),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
