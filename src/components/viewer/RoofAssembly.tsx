@@ -46,11 +46,11 @@ export default function RoofAssembly({visible,exploded}:Props) {
   const wingWest:Point3=[xWest,eave,zWingStart],wingEast:Point3=[xEast,eave,zWingStart];
   return <group position={[0,yOffset,0]} name="ROOF_ASSEMBLY_ESTIMATED">
     <group name="ROOF_ZONE_MAIN_GABLE">
-      <RoofFacet name="ROOF_MAIN_WEST_SLOPE" vertices={[frontWest,rearWest,rearRidge]}/>
-      <RoofFacet name="ROOF_MAIN_WEST_SLOPE_FRONT" vertices={[frontWest,rearRidge,frontRidge]}/>
-      <RoofFacet name="ROOF_MAIN_EAST_SLOPE" vertices={[frontEast,rearEast,rearRidge]}/>
-      <RoofFacet name="ROOF_MAIN_EAST_SLOPE_FRONT" vertices={[frontEast,rearRidge,frontRidge]}/>
-      <RoofRidge start={frontRidge} end={rearRidge} radius={0.07} name="ROOF_MAIN_RIDGE_12_5M"/>
+      <RoofFacet name="ROOF_MAIN_WEST_SLOPE" vertices={[frontWest,wingWest,wingRidgeFront]}/>
+      <RoofFacet name="ROOF_MAIN_WEST_SLOPE_FRONT" vertices={[frontWest,wingRidgeFront,frontRidge]}/>
+      <RoofFacet name="ROOF_MAIN_EAST_SLOPE" vertices={[frontEast,wingEast,wingRidgeFront]}/>
+      <RoofFacet name="ROOF_MAIN_EAST_SLOPE_FRONT" vertices={[frontEast,wingRidgeFront,frontRidge]}/>
+      <RoofRidge start={frontRidge} end={wingRidgeFront} radius={0.07} name="ROOF_MAIN_RIDGE_12_5M"/>
     </group>
     <group name="ROOF_ZONE_SECONDARY_REAR">
       <RoofFacet color="#705a52" name="ROOF_SECONDARY_WEST" vertices={[wingWest,rearWest,wingRidgeRear]}/>
