@@ -4,6 +4,7 @@ import {floorPlans, interiorWallSegments, planOpenings} from "../../data/floor-p
 import WallSegment from "./WallSegment";
 import Staircase from "./Staircase";
 import FurnitureLayout from "./FurnitureLayout";
+import TerraceRailing from "./TerraceRailing";
 import {getFloorSpec, modelSpec} from "../../data/model-spec";
 import type {FloorId} from "../../state/viewer-store";
 
@@ -61,6 +62,7 @@ export default function ArchitecturalShell({floorId, visible, exploded, cutaway,
       </mesh>
       <Staircase floorId={floorId} baseElevation={0} topElevation={wallHeight} visible={visible} cutaway={cutaway} />
       <FurnitureLayout floorId={floorId} visible={visible} />
+      {floorId === "F3" && <TerraceRailing visible={visible} cutaway={cutaway} />}
       {plan.rooms.map((room, index) => {
         const selected = selectedRoomId === room.id;
         return (
