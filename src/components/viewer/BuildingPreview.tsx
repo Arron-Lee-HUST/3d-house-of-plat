@@ -1,5 +1,5 @@
 import {useEffect, useRef} from "react";
-import {useThree} from "@react-three/fiber";
+import {useFrame, useThree} from "@react-three/fiber";
 import {ContactShadows, Environment, Grid, OrbitControls, PointerLockControls} from "@react-three/drei";
 import * as THREE from "three";
 import type {OrbitControls as OrbitControlsImpl} from "three-stdlib";
