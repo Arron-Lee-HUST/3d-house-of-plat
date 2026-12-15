@@ -206,7 +206,7 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
 export interface PlanOpening {
   id: string;
   floorId: FloorId;
-  kind: "door" | "passage" | "window";
+  kind: "door" | "window";
   center: PlanPoint;
   width: number;
   height: number;
@@ -225,23 +225,23 @@ export const planOpenings: PlanOpening[] = [
   {id:"F1-door-bath",floorId:"F1",kind:"door",center:fromPlanPixel(753,430),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"公卫门，按门扇符号估算"},
   {id:"F1-door-dining-foyer",floorId:"F1",kind:"door",center:fromPlanPixel(753,343),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"由餐厅进入门厅的通行门洞；厨房经开放式餐厅进入门厅"},
   {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
-  // Bedroom entrances open directly from the shared corridor; bathrooms have separate independent entrances.
-  {id:"F2-bedroom-entry-nw",floorId:"F2",kind:"passage",center:fromPlanPixel(596,369),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卧室由楼梯公共通道直接进入，入门后通道通向卧室；与卫生间无内部连门"},
-  {id:"F2-bedroom-entry-ne",floorId:"F2",kind:"passage",center:fromPlanPixel(815,369),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北卧室由楼梯公共通道直接进入；卫生间另设独立入口"},
-  {id:"F2-bedroom-entry-sw",floorId:"F2",kind:"passage",center:fromPlanPixel(654,573),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南卧室入口，卧室与卫生间之间不设门"},
-  {id:"F2-bedroom-entry-se",floorId:"F2",kind:"passage",center:fromPlanPixel(753,573),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东南卧室入口，卧室与卫生间之间不设门"},
-  {id:"F3-bedroom-entry-nw",floorId:"F3",kind:"passage",center:fromPlanPixel(596,378),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西北卧室由楼梯公共通道直接进入；卫生间另设独立入口"},
-  {id:"F3-bedroom-entry-ne",floorId:"F3",kind:"passage",center:fromPlanPixel(815,393),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北卧室由公共通道直接进入；卫生间另设独立入口"},
-  {id:"F3-bedroom-entry-sw",floorId:"F3",kind:"passage",center:fromPlanPixel(654,574),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南卧室由公共通道直接进入；卧室与卫生间之间不设门"},
-  {id:"F2-bath-entry-nw",floorId:"F2",kind:"door",center:fromPlanPixel(679,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卫生间由公共通道独立进入，与卧室不连通"},
-  {id:"F2-bath-entry-ne",floorId:"F2",kind:"door",center:fromPlanPixel(728,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北卫生间由公共通道独立进入，与卧室不连通"},
+  // Each ensuite bathroom has its own corridor door and an internal connecting door to its bedroom.
+  {id:"F2-ensuite-door-nw",floorId:"F2",kind:"door",center:fromPlanPixel(654,300),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北内卫与卧室之间的内部连通门"},
+  {id:"F2-ensuite-door-ne",floorId:"F2",kind:"door",center:fromPlanPixel(753,300),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北内卫与卧室之间的内部连通门"},
+  {id:"F2-ensuite-door-sw",floorId:"F2",kind:"door",center:fromPlanPixel(596,520),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南内卫与卧室之间的内部连通门"},
+  {id:"F2-ensuite-door-se",floorId:"F2",kind:"door",center:fromPlanPixel(815,520),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东南内卫与卧室之间的内部连通门"},
+  {id:"F3-ensuite-door-nw",floorId:"F3",kind:"door",center:fromPlanPixel(654,309),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西北内卫与卧室之间的内部连通门"},
+  {id:"F3-ensuite-door-ne",floorId:"F3",kind:"door",center:fromPlanPixel(753,309),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北内卫与卧室之间的内部连通门"},
+  {id:"F3-ensuite-door-sw",floorId:"F3",kind:"door",center:fromPlanPixel(596,520),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南内卫与卧室之间的内部连通门"},
+  {id:"F2-bath-entry-nw",floorId:"F2",kind:"door",center:fromPlanPixel(679,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北内卫由公共通道独立进入，并通过内部连通门进入卧室"},
+  {id:"F2-bath-entry-ne",floorId:"F2",kind:"door",center:fromPlanPixel(728,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北内卫由公共通道独立进入，并通过内部连通门进入卧室"},
   {id:"F2-bath-entry-sw",floorId:"F2",kind:"door",center:fromPlanPixel(654,489),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南卫生间设独立入口，门洞位置按图纸核验"},
   {id:"F2-bath-entry-se",floorId:"F2",kind:"door",center:fromPlanPixel(753,489),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东南卫生间设独立入口，门洞位置按图纸核验"},
   {id:"F2-door-study",floorId:"F2",kind:"door",center:fromPlanPixel(800,425),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
   {id:"F2-door-closet",floorId:"F2",kind:"door",center:fromPlanPixel(704,458),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"衣帽间入口，按门扇符号估算"},
-  // Third-floor bedrooms open directly to the shared corridor; each bathroom has its own independent door.
-  {id:"F3-bath-entry-nw",floorId:"F3",kind:"door",center:fromPlanPixel(679,378),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西北卫生间由公共通道独立进入，与卧室不连通"},
-  {id:"F3-bath-entry-ne",floorId:"F3",kind:"door",center:fromPlanPixel(728,378),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北卫生间由公共通道独立进入，与卧室不连通"},
+  // Third-floor ensuite bathrooms connect to their bedrooms internally and have separate corridor entrances.
+  {id:"F3-bath-entry-nw",floorId:"F3",kind:"door",center:fromPlanPixel(679,378),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西北内卫由公共通道独立进入，并通过内部连通门进入卧室"},
+  {id:"F3-bath-entry-ne",floorId:"F3",kind:"door",center:fromPlanPixel(728,378),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北内卫由公共通道独立进入，并通过内部连通门进入卧室"},
   {id:"F3-bath-entry-sw",floorId:"F3",kind:"door",center:fromPlanPixel(654,494),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南卫生间设独立入口，门洞位置按图纸核验"},
   {id:"F3-door-closet",floorId:"F3",kind:"door",center:fromPlanPixel(710,469),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层衣帽间面向楼梯通道的出入口"},
   {id:"F3-door-balcony",floorId:"F3",kind:"door",center:fromPlanPixel(768,530),width:1.0,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层由衣帽间/公共通道进入露台的出入口"},
