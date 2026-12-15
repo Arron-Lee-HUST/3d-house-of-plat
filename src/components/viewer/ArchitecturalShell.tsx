@@ -6,6 +6,7 @@ import WallSegment from "./WallSegment";
 import Staircase from "./Staircase";
 import FurnitureLayout from "./FurnitureLayout";
 import TerraceRailing from "./TerraceRailing";
+import TerraceLaundry from "./TerraceLaundry";
 import {getFloorSpec, modelSpec} from "../../data/model-spec";
 import {surfaceTexture} from "./surface-textures";
 import type {FloorId} from "../../state/viewer-store";
@@ -62,9 +63,18 @@ export default function ArchitecturalShell({floorId, visible, exploded, cutaway,
       <mesh geometry={shapeGeometry} position={[0, slab, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow name={`${floorId}_FLOOR_PLATE`}>
         <primitive object={slabMaterial} attach="material" />
       </mesh>
+      {floorId === "F3" && (() => {
+        const terraceIndex = plan.rooms.findIndex((room) => room.id === "F3-balcony");
+        return terraceIndex >= 0 ? (
+          <mesh geometry={roomGeometries[terraceIndex]} position={[0, slab + 0.006, 0]}
+            rotation={[-Math.PI / 2, 0, 0]} receiveShadow name="F3_OPEN_AIR_TERRACE_PAVING">
+            <meshStandardMaterial color="#b8b5ad" roughness={0.88} metalness={0.02} />
+          </mesh>
+        ) : null;
+      })()}
       <Staircase floorId={floorId} baseElevation={0} topElevation={wallHeight} visible={visible} cutaway={cutaway} />
       <FurnitureLayout floorId={floorId} visible={visible} />
-      {floorId === "F3" && <TerraceRailing visible={visible} cutaway={cutaway} />}
+      {floorId === "F3" && <><TerraceRailing visible={visible} cutaway={cutaway} /><TerraceLaundry visible={visible} /></>}
       {plan.rooms.map((room) => (<Text key={room.id + "-label"} position={[room.center.x, slab + 0.055, room.center.z]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.22} maxWidth={2.1} anchorX="center" anchorY="middle" textAlign="center" color="#34434a" outlineWidth={0.012} outlineColor="#f7f4ed" depthOffset={-2}>{room.name}</Text>))}
       {plan.rooms.map((room, index) => {
         const selected = selectedRoomId === room.id;
