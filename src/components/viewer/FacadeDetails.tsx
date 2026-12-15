@@ -43,11 +43,17 @@ function WindowBay({position,rotation=0,width=1.42,height=1.38}:{position:[numbe
 const levels=[1.85,5.0,7.85];
 
 function EntranceDoor({x=1.0,z=-0.16}:{x?:number;z?:number}) {
-  return <group position={[x,0,z]} name="FRONT_MAIN_ENTRANCE_DOOR_ESTIMATED">
-    {[-0.405,0.405].map(xi=><mesh key={xi} position={[xi,1.15,0.075]}><boxGeometry args={[0.76,2.12,0.035]}/><meshPhysicalMaterial color="#91b9c5" roughness={0.18} metalness={0.12} transparent opacity={0.68}/></mesh>)}
-    {[-0.86,0,0.86].map(xi=><mesh key={"frame"+xi} position={[xi,1.16,0.12]}><boxGeometry args={[0.065,2.38,0.13]}/><meshStandardMaterial color="#ded6c9" metalness={0.2} roughness={0.45}/></mesh>)}
-    <mesh position={[0,2.36,0.12]}><boxGeometry args={[1.84,0.12,0.16]}/><meshStandardMaterial color="#ded6c9" roughness={0.5}/></mesh>
-    <mesh position={[0.62,1.08,0.16]}><sphereGeometry args={[0.045,12,12]}/><meshStandardMaterial color="#c6a66d" metalness={0.7}/></mesh>
+  return <group position={[x,0,z]} name="FRONT_MAIN_ENTRANCE_SOLID_METAL_DOOR">
+    {/* Solid double-leaf metal security door; no glazing in either leaf. */}
+    {[-0.405,0.405].map((xi,i)=><group key={xi} position={[xi,1.16,0.075]}>
+      <mesh castShadow receiveShadow><boxGeometry args={[0.78,2.12,0.075]}/><meshPhysicalMaterial color="#343b40" metalness={0.88} roughness={0.32} clearcoat={0.42}/></mesh>
+      <mesh position={[0,0.38,0.041]}><boxGeometry args={[0.62,0.82,0.012]}/><meshStandardMaterial color="#454e53" metalness={0.82} roughness={0.38}/></mesh>
+      <mesh position={[0,-0.48,0.041]}><boxGeometry args={[0.62,0.46,0.012]}/><meshStandardMaterial color="#454e53" metalness={0.82} roughness={0.38}/></mesh>
+      <mesh position={[i===0?0.31:-0.31,0,0.065]}><boxGeometry args={[0.025,1.98,0.018]}/><meshStandardMaterial color="#9a8058" metalness={0.92} roughness={0.24}/></mesh>
+    </group>)}
+    {[-0.86,0,0.86].map(xi=><mesh key={"frame"+xi} position={[xi,1.16,0.12]}><boxGeometry args={[0.065,2.38,0.13]}/><meshStandardMaterial color="#777f82" metalness={0.82} roughness={0.3}/></mesh>)}
+    <mesh position={[0,2.36,0.12]}><boxGeometry args={[1.84,0.12,0.16]}/><meshStandardMaterial color="#777f82" metalness={0.82} roughness={0.3}/></mesh>
+    {[-0.12,0.12].map(xi=><mesh key={"handle"+xi} position={[xi,1.12,0.16]}><boxGeometry args={[0.035,0.32,0.045]}/><meshStandardMaterial color="#c6a66d" metalness={0.94} roughness={0.2}/></mesh>)}
     <mesh position={[0,0.025,0.18]}><boxGeometry args={[1.95,0.05,0.42]}/><meshStandardMaterial color="#a99b88" roughness={0.8}/></mesh>
   </group>;
 }
@@ -66,6 +72,16 @@ function EntranceStairs({x=1.35,z=13.15}:{x?:number;z?:number}) {
     </mesh>)}
   </group>;
 }
+function EastFullHeightTemperedGlazing({x=7.405,z=9.28}:{x?:number;z?:number}) {
+  const width=1.5,height=6.3,rail=0.065,depth=0.075;
+  return <group position={[x, height/2, z]} rotation={[0,Math.PI/2,0]} name="EAST_FACADE_F1_F2_FULL_HEIGHT_TEMPERED_GLASS">
+    <mesh><boxGeometry args={[width-rail*2,height-rail*2,0.035]}/><meshPhysicalMaterial color="#8fb8c5" roughness={0.12} metalness={0.12} transparent opacity={0.32} transmission={0.72} thickness={0.025} clearcoat={1}/></mesh>
+    {[-width/2+rail/2,width/2-rail/2].map(xi=><mesh key={"v"+xi} position={[xi,0,0]}><boxGeometry args={[rail,height,depth]}/><meshStandardMaterial color="#68777d" metalness={0.78} roughness={0.3}/></mesh>)}
+    {[-height/2+rail/2,height/2-rail/2].map(y=><mesh key={"h"+y} position={[0,y,0]}><boxGeometry args={[width,rail,depth]}/><meshStandardMaterial color="#68777d" metalness={0.78} roughness={0.3}/></mesh>)}
+    <mesh position={[0,0,0.018]}><boxGeometry args={[0.035,height-rail*2,0.045]}/><meshStandardMaterial color="#68777d" metalness={0.82} roughness={0.28}/></mesh>
+  </group>;
+}
+
 function FrontGlazing({y=0.82}:{y?:number}) {
   const width=5.7,height=2.05;
   return <group position={[0,y,0.025]} name="FRONT_GLAZING_FINE_GRAINED_ESTIMATED">
@@ -105,8 +121,10 @@ export default function FacadeDetails({visible,exploded=false}:Props) {
     <FrontGlazing y={0.82}/>
     <EntranceDoor x={1.35} z={13.15}/>
     <EntranceStairs x={1.35} z={13.15}/>
-    {levels.map(y=>windowX.map(x=><WindowBay key={"rear-"+x+"-"+y} position={[x,y,13.545]}/>))}
+    {/* Ground-floor entrance is solid: remove the two adjacent rear-facade window bays. */}
+    {levels.map(y=>windowX.filter(x=>!(y===1.85 && (x===0 || x===3))).map(x=><WindowBay key={"rear-"+x+"-"+y} position={[x,y,13.545]}/>))}
     {levels.map(y=>windowZ.map(z=><WindowBay key={"left-"+z+"-"+y} position={[-4.305,y,z]} rotation={Math.PI/2}/>))}
-    {levels.map(y=>windowZ.map(z=><WindowBay key={"right-"+z+"-"+y} position={[7.405,y,z]} rotation={Math.PI/2}/>))}
+    {levels.map(y=>windowZ.filter(z=>!(z===8.0 && y<6.3)).map(z=><WindowBay key={"right-"+z+"-"+y} position={[7.405,y,z]} rotation={Math.PI/2}/>))}
+    <EastFullHeightTemperedGlazing />
   </group>;
 }
