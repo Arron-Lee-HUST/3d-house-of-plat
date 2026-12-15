@@ -282,7 +282,8 @@ export const planOpenings: PlanOpening[] = [
   {id:"F3-door-balcony",floorId:"F3",kind:"door",center:fromPlanPixel(768,530),width:1.0,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层由衣帽间/公共通道进入露台的出入口"},
   {id:"F3-door-study",floorId:"F3",kind:"door",center:fromPlanPixel(800,430),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
   {id:"F1-window-north",floorId:"F1",kind:"window",center:fromPlanPixel(596,241),width:1.55,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗台高度和窗宽待立面核验"},
-  {id:"F1-window-east",floorId:"F1",kind:"window",center:fromPlanPixel(878,548),width:1.5,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"东侧窗，窗台高度和窗宽待立面核验"},
+  {id:"F1-window-east",floorId:"F1",kind:"window",center:fromPlanPixel(878,548),width:1.5,height:3.3,sillHeight:0,evidence:"ESTIMATED",note:"一层东侧落地玻璃，通高至二层楼板底，采用钢化玻璃；具体分格待立面核验"},
+  {id:"F2-window-east",floorId:"F2",kind:"window",center:fromPlanPixel(878,548),width:1.5,height:3.0,sillHeight:0,evidence:"ESTIMATED",note:"二层东侧落地玻璃上段，与一层玻璃连续，采用钢化玻璃；具体分格待立面核验"},
   {id:"F2-window-north",floorId:"F2",kind:"window",center:fromPlanPixel(815,231),width:1.6,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗型待立面核验"},
   {id:"F3-window-north",floorId:"F3",kind:"window",center:fromPlanPixel(815,241),width:1.6,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗型待立面核验"},
 ];
