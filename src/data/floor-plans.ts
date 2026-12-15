@@ -165,6 +165,14 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
           && Math.min(start.x,end.x)>=fromPlanPixel(edge.min,0).x-0.03
           && Math.max(start.x,end.x)<=fromPlanPixel(edge.max,0).x+0.03;
       });
+      // The southeast F3 drying terrace is open-air: remove the solid east and south
+      // enclosure walls while keeping the separate perimeter safety railing component.
+      const openAirTerraceEastWall = floor.id === "F3" && room.id === "F3-balcony"
+        && Math.abs(start.x-fromPlanPixel(878,0).x)<0.03
+        && Math.abs(end.x-fromPlanPixel(878,0).x)<0.03;
+      const openAirTerraceSouthWall = floor.id === "F3" && room.id === "F3-balcony"
+        && Math.abs(start.z-fromPlanPixel(0,630).z)<0.03
+        && Math.abs(end.z-fromPlanPixel(0,630).z)<0.03;
       const diningFoyerOpening = isF1 && room.id === "F1-dining"
         && Math.abs(start.x - fromPlanPixel(753,0).x) < 0.03
         && Math.abs(end.x - fromPlanPixel(753,0).x) < 0.03
@@ -195,7 +203,8 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
         && Math.abs(end.x - fromPlanPixel(654,0).x) < 0.03
         && Math.max(start.z,end.z) >= fromPlanPixel(0,393).z - 0.03
         && Math.min(start.z,end.z) <= fromPlanPixel(0,469).z + 0.03;
-      if(foyerBoundary || openPassageToBedroom || bedroomToStairOpening || kitchenDiningBoundary || diningFoyerOpening
+      if(foyerBoundary || openPassageToBedroom || openAirTerraceEastWall || openAirTerraceSouthWall
+        || bedroomToStairOpening || kitchenDiningBoundary || diningFoyerOpening
         || foyerToLivingWallRun || foyerToTeaWallRun || foyerToStairOpening
         || Math.hypot(end.x-start.x,end.z-start.z)<0.12
         || sameOuterEdge(start,end,floor.outline)) return;
