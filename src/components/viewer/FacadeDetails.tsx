@@ -72,8 +72,9 @@ function EntranceStairs({x=1.35,z=13.15}:{x?:number;z?:number}) {
     </mesh>)}
   </group>;
 }
-function EntranceRightFullHeightTemperedGlazing({x=3.15,z=13.545}:{x?:number;z?:number}) {
-  const width=1.35,height=6.3,rail=0.065,depth=0.075;
+function EntranceRightFullHeightTemperedGlazing({x=4.66,z=13.545}:{x?:number;z?:number}) {
+  // Glass begins flush with the right edge of the entrance door and runs to the east corner pier.
+  const width=4.78,height=6.3,rail=0.065,depth=0.075;
   return <group position={[x,height/2,z]} name="ENTRANCE_RIGHT_F1_F2_FULL_HEIGHT_TEMPERED_GLASS">
     <mesh><boxGeometry args={[width-rail*2,height-rail*2,0.035]}/><meshPhysicalMaterial color="#8fb8c5" roughness={0.1} metalness={0.08} transparent opacity={0.28} transmission={0.78} thickness={0.03} clearcoat={1}/></mesh>
     {[-width/2+rail/2,width/2-rail/2].map(xi=><mesh key={"v"+xi} position={[xi,0,0]}><boxGeometry args={[rail,height,depth]}/><meshStandardMaterial color="#68777d" metalness={0.82} roughness={0.28}/></mesh>)}
@@ -122,7 +123,7 @@ export default function FacadeDetails({visible,exploded=false}:Props) {
     <EntranceDoor x={1.35} z={13.15}/>
     <EntranceStairs x={1.35} z={13.15}/>
     {/* Ground-floor entrance is solid: remove the two adjacent rear-facade window bays. */}
-    {levels.map(y=>windowX.filter(x=>!(x===0 && y===1.85) && !(x===3 && y<6.3)).map(x=><WindowBay key={"rear-"+x+"-"+y} position={[x,y,13.545]}/>))}
+    {levels.map(y=>windowX.filter(x=>!(x===0 && y===1.85) && !(x>=3 && y<6.3)).map(x=><WindowBay key={"rear-"+x+"-"+y} position={[x,y,13.545]}/>))}
     {/* Full-height tempered glazing is on the entrance facade, immediately to the right of the metal door. */}
     <EntranceRightFullHeightTemperedGlazing />
     {levels.map(y=>windowZ.map(z=><WindowBay key={"left-"+z+"-"+y} position={[-4.305,y,z]} rotation={Math.PI/2}/>))}
