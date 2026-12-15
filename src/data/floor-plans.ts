@@ -145,6 +145,12 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
       // occupying half of each wall run. Kitchen and dining remain fully connected.
       const isF1 = floor.id === "F1";
       const foyerBoundary = isF1 && room.id === "F1-entry";
+      const openPassageToBedroom = (floor.id === "F2" && room.id === "F2-bedroom-sw"
+        || floor.id === "F3" && room.id === "F3-bedroom-sw")
+        && Math.abs(start.z - fromPlanPixel(0,520).z) < 0.03
+        && Math.abs(end.z - fromPlanPixel(0,520).z) < 0.03
+        && Math.min(start.x,end.x) >= fromPlanPixel(539,0).x - 0.03
+        && Math.max(start.x,end.x) <= fromPlanPixel(585.667,0).x + 0.03;
       const diningFoyerOpening = isF1 && room.id === "F1-dining"
         && Math.abs(start.x - fromPlanPixel(753,0).x) < 0.03
         && Math.abs(end.x - fromPlanPixel(753,0).x) < 0.03
@@ -174,7 +180,7 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
         && Math.abs(end.x - fromPlanPixel(654,0).x) < 0.03
         && Math.max(start.z,end.z) >= fromPlanPixel(0,393).z - 0.03
         && Math.min(start.z,end.z) <= fromPlanPixel(0,469).z + 0.03;
-      if(foyerBoundary || bedroomToStairOpening || kitchenDiningBoundary || diningFoyerOpening
+      if(foyerBoundary || openPassageToBedroom || bedroomToStairOpening || kitchenDiningBoundary || diningFoyerOpening
         || foyerToLivingWallRun || foyerToTeaWallRun || foyerToStairOpening
         || Math.hypot(end.x-start.x,end.z-start.z)<0.12
         || sameOuterEdge(start,end,floor.outline)) return;
@@ -229,17 +235,15 @@ export const planOpenings: PlanOpening[] = [
   {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
   {id:"F2-bath-entry-nw",floorId:"F2",kind:"door",center:fromPlanPixel(666,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卫生间为独立封闭空间，门从楼层公共通道进入；不与卧室连通"},
   {id:"F2-bath-entry-ne",floorId:"F2",kind:"door",center:fromPlanPixel(716,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北卫生间为独立封闭空间，门从楼层公共通道进入；不与卧室连通"},
-  {id:"F2-bath-entry-sw",floorId:"F2",kind:"door",center:fromPlanPixel(620,458),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南卫生间独立入口直接朝向楼层公共通道；卫生间保持独立封闭，不与卧室连通"},
+  {id:"F2-bath-entry-sw",floorId:"F2",kind:"door",center:fromPlanPixel(585.667,489),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南卫生间门开向卧室专用入室通道，位于卫生间与通道之间的侧墙；不朝向楼梯公共走道"},
   {id:"F2-corridor-entry-sw",floorId:"F2",kind:"door",center:fromPlanPixel(562.333,458),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南卧室专用入室通道入口，从楼层公共通道进入，通道净宽1400mm"},
-  {id:"F2-bedroom-entry-sw",floorId:"F2",kind:"door",center:fromPlanPixel(562.333,520),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南卧室入口，位于1400mm专用通道末端；卫生间与卧室之间不设门"},
   {id:"F2-bath-entry-se",floorId:"F2",kind:"door",center:fromPlanPixel(815,458),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东南卫生间独立入口朝向中央公共通道，位于通道边界；不与卧室连通"},
   {id:"F2-door-study",floorId:"F2",kind:"door",center:fromPlanPixel(800,425),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
   {id:"F2-door-closet",floorId:"F2",kind:"door",center:fromPlanPixel(704,458),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"衣帽间入口，按门扇符号估算"},
   {id:"F3-bath-entry-nw",floorId:"F3",kind:"door",center:fromPlanPixel(666,378),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西北卫生间为独立封闭空间，门从楼层公共通道进入；不与卧室连通"},
   {id:"F3-bath-entry-ne",floorId:"F3",kind:"door",center:fromPlanPixel(716,378),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北卫生间为独立封闭空间，门从楼层公共通道进入；不与卧室连通"},
-  {id:"F3-bath-entry-sw",floorId:"F3",kind:"door",center:fromPlanPixel(620,469),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南卫生间独立入口直接朝向楼层公共通道；卫生间保持独立封闭，不与卧室连通"},
+  {id:"F3-bath-entry-sw",floorId:"F3",kind:"door",center:fromPlanPixel(585.667,494.5),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南卫生间门开向卧室专用入室通道，位于卫生间与通道之间的侧墙；不朝向楼梯公共走道"},
   {id:"F3-corridor-entry-sw",floorId:"F3",kind:"door",center:fromPlanPixel(562.333,469),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南卧室专用入室通道入口，从楼层公共通道进入，通道净宽1400mm"},
-  {id:"F3-bedroom-entry-sw",floorId:"F3",kind:"door",center:fromPlanPixel(562.333,520),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南卧室入口，位于1400mm专用通道末端；卫生间与卧室之间不设门"},
   {id:"F3-door-closet",floorId:"F3",kind:"door",center:fromPlanPixel(710,469),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层衣帽间面向楼梯通道的出入口"},
   {id:"F3-door-balcony",floorId:"F3",kind:"door",center:fromPlanPixel(768,530),width:1.0,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层由衣帽间/公共通道进入露台的出入口"},
   {id:"F3-door-study",floorId:"F3",kind:"door",center:fromPlanPixel(800,430),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
