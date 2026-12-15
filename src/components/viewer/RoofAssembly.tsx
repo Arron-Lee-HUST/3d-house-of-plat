@@ -64,10 +64,21 @@ export default function RoofAssembly({visible,exploded}:Props) {
       <RoofFacet color="#705a52" name="ROOF_CROSS_EAST_RETURN" vertices={[eastMid,highEast,crossRidgeB]}/>
       <RoofEdge start={crossRidgeA} end={crossRidgeB} radius={0.095} name="RIDGE_CAP_FAMILY_12_500M_ELEVATIONS_11_12"/><RoofEdge start={westMid} end={highWest} radius={0.04} name="CROSS_ROOF_WEST_TILE_RIDGE"/><RoofEdge start={eastMid} end={highEast} radius={0.04} name="CROSS_ROOF_EAST_TILE_RIDGE"/>
     </group>
-    <group name="ROOF_CLOSURE_SEALED_SHELL">
-      {/* Continuous underside closes the roof volume so no open ceiling gaps remain. */}
-      <RoofFacet color="#554842" name="ROOF_UNDERSIDE_WEST" vertices={[[west,e-0.055,front],[west,e-0.055,rear],[east,e-0.055,rear]]}/>
-      <RoofFacet color="#554842" name="ROOF_UNDERSIDE_EAST" vertices={[[west,e-0.055,front],[east,e-0.055,rear],[east,e-0.055,front]]}/>
+    <group name="ROOF_CLOSURE_WITH_OPEN_TERRACE_VOID">
+      {/* The underside is a ceiling plane with a true cut-out above the southeast open-air drying terrace. */}
+      <mesh position={[0,e-0.055,0]} rotation={[-Math.PI/2,0,0]} name="ROOF_UNDERSIDE_EXCLUDING_F3_OPEN_TERRACE">
+        <shapeGeometry args={[(() => {
+          const shape = new THREE.Shape();
+          shape.moveTo(west,-front); shape.lineTo(east,-front); shape.lineTo(east,-rear); shape.lineTo(west,-rear); shape.closePath();
+          const terraceVoid = new THREE.Path();
+          const tx0=(768-655)/(100/3), tx1=(878-655)/(100/3);
+          const tz0=(469-243)/(447/13.6), tz1=(630-243)/(447/13.6);
+          terraceVoid.moveTo(tx0,-tz0); terraceVoid.lineTo(tx0,-tz1); terraceVoid.lineTo(tx1,-tz1); terraceVoid.lineTo(tx1,-tz0); terraceVoid.closePath();
+          shape.holes.push(terraceVoid);
+          return shape;
+        })()]}/>
+        <meshStandardMaterial color="#554842" map={surfaceTexture("roof")} roughness={0.9} side={THREE.DoubleSide}/>
+      </mesh>
       {/* End gables close the exposed triangular roof ends beneath the ridge lines. */}
       <RoofFacet color="#75645b" name="ROOF_FRONT_GABLE_CLOSURE" vertices={[[west,e-0.055,front],[east,e-0.055,front],[midX,lowRidge,front]]}/>
       <RoofFacet color="#75645b" name="ROOF_REAR_GABLE_WEST_CLOSURE" vertices={[[west,e-0.055,rear],[midX,e-0.055,rear],[crossRidgeA[0],highRidge,rear]]}/>
