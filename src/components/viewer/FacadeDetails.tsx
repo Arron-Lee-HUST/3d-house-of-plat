@@ -31,7 +31,7 @@ function BeltCourse({start,end,y}:{start:THREE.Vector3;end:THREE.Vector3;y:numbe
 function WindowBay({position,rotation=0,width=1.42,height=1.38}:{position:[number,number,number];rotation?:number;width?:number;height?:number}) {
   const rail=0.075,depth=0.1;
   return <group position={position} rotation={[0,rotation,0]} name="ESTIMATED_FACADE_WINDOW_BAY">
-    <mesh position={[0,0,0]}><boxGeometry args={[width-rail*2,height-rail*2,0.035]}/><meshStandardMaterial color={glass} roughness={0.28} metalness={0.08} transparent opacity={0.72}/></mesh>
+    <mesh position={[0,0,0]}><boxGeometry args={[width-rail*2,height-rail*2,0.035]}/><meshPhysicalMaterial color={glass} roughness={0.12} metalness={0.08} transparent opacity={0.3} transmission={0.72} thickness={0.025} clearcoat={1}/></mesh>
     <mesh position={[0,height/2-rail/2,0]}><boxGeometry args={[width,rail,depth]}/><meshStandardMaterial color={stone} map={surfaceTexture("stone")} roughness={0.84}/></mesh>
     <mesh position={[0,-height/2+rail/2,0]}><boxGeometry args={[width,rail,depth]}/><meshStandardMaterial color={stone}/></mesh>
     {[-width/2+rail/2,width/2-rail/2].map(x=><mesh key={x} position={[x,0,0]}><boxGeometry args={[rail,height,depth]}/><meshStandardMaterial color={stone}/></mesh>)}
@@ -72,12 +72,12 @@ function EntranceStairs({x=1.35,z=13.15}:{x?:number;z?:number}) {
     </mesh>)}
   </group>;
 }
-function EastFullHeightTemperedGlazing({x=7.405,z=9.28}:{x?:number;z?:number}) {
-  const width=1.5,height=6.3,rail=0.065,depth=0.075;
-  return <group position={[x, height/2, z]} rotation={[0,Math.PI/2,0]} name="EAST_FACADE_F1_F2_FULL_HEIGHT_TEMPERED_GLASS">
-    <mesh><boxGeometry args={[width-rail*2,height-rail*2,0.035]}/><meshPhysicalMaterial color="#8fb8c5" roughness={0.12} metalness={0.12} transparent opacity={0.32} transmission={0.72} thickness={0.025} clearcoat={1}/></mesh>
-    {[-width/2+rail/2,width/2-rail/2].map(xi=><mesh key={"v"+xi} position={[xi,0,0]}><boxGeometry args={[rail,height,depth]}/><meshStandardMaterial color="#68777d" metalness={0.78} roughness={0.3}/></mesh>)}
-    {[-height/2+rail/2,height/2-rail/2].map(y=><mesh key={"h"+y} position={[0,y,0]}><boxGeometry args={[width,rail,depth]}/><meshStandardMaterial color="#68777d" metalness={0.78} roughness={0.3}/></mesh>)}
+function EntranceRightFullHeightTemperedGlazing({x=3.15,z=13.545}:{x?:number;z?:number}) {
+  const width=1.35,height=6.3,rail=0.065,depth=0.075;
+  return <group position={[x,height/2,z]} name="ENTRANCE_RIGHT_F1_F2_FULL_HEIGHT_TEMPERED_GLASS">
+    <mesh><boxGeometry args={[width-rail*2,height-rail*2,0.035]}/><meshPhysicalMaterial color="#8fb8c5" roughness={0.1} metalness={0.08} transparent opacity={0.28} transmission={0.78} thickness={0.03} clearcoat={1}/></mesh>
+    {[-width/2+rail/2,width/2-rail/2].map(xi=><mesh key={"v"+xi} position={[xi,0,0]}><boxGeometry args={[rail,height,depth]}/><meshStandardMaterial color="#68777d" metalness={0.82} roughness={0.28}/></mesh>)}
+    {[-height/2+rail/2,height/2-rail/2].map(yi=><mesh key={"h"+yi} position={[0,yi,0]}><boxGeometry args={[width,rail,depth]}/><meshStandardMaterial color="#68777d" metalness={0.82} roughness={0.28}/></mesh>)}
     <mesh position={[0,0,0.018]}><boxGeometry args={[0.035,height-rail*2,0.045]}/><meshStandardMaterial color="#68777d" metalness={0.82} roughness={0.28}/></mesh>
   </group>;
 }
@@ -85,7 +85,7 @@ function EastFullHeightTemperedGlazing({x=7.405,z=9.28}:{x?:number;z?:number}) {
 function FrontGlazing({y=0.82}:{y?:number}) {
   const width=5.7,height=2.05;
   return <group position={[0,y,0.025]} name="FRONT_GLAZING_FINE_GRAINED_ESTIMATED">
-    <mesh position={[0,height/2,0]}><boxGeometry args={[width,height,0.045]}/><meshPhysicalMaterial color="#8eb8c5" roughness={0.16} metalness={0.18} transparent opacity={0.34} clearcoat={0.9}/></mesh>
+    <mesh position={[0,height/2,0]}><boxGeometry args={[width,height,0.045]}/><meshPhysicalMaterial color="#8eb8c5" roughness={0.12} metalness={0.08} transparent opacity={0.3} transmission={0.74} thickness={0.025} clearcoat={1}/></mesh>
     {Array.from({length:7},(_,i)=>-width/2+i*width/6).map(x=><mesh key={x} position={[x,height/2,0.045]}><boxGeometry args={[0.055,height,0.09]}/><meshStandardMaterial color="#e0ded7" metalness={0.3} roughness={0.42}/></mesh>)}
     {[0.05,height/2,height-0.05].map(y0=><mesh key={y0} position={[0,y0,0.045]}><boxGeometry args={[width,0.055,0.09]}/><meshStandardMaterial color="#e0ded7" metalness={0.25} roughness={0.45}/></mesh>)}
     {[-1.9,-0.65,0.65,1.9].map(x=><mesh key={"reflection"+x} position={[x,height/2,0.078]} rotation={[0,0,-0.24]}><boxGeometry args={[0.22,height*0.78,0.008]}/><meshBasicMaterial color="#e7f3f5" transparent opacity={0.24}/></mesh>)}
@@ -122,9 +122,10 @@ export default function FacadeDetails({visible,exploded=false}:Props) {
     <EntranceDoor x={1.35} z={13.15}/>
     <EntranceStairs x={1.35} z={13.15}/>
     {/* Ground-floor entrance is solid: remove the two adjacent rear-facade window bays. */}
-    {levels.map(y=>windowX.filter(x=>!(y===1.85 && (x===0 || x===3))).map(x=><WindowBay key={"rear-"+x+"-"+y} position={[x,y,13.545]}/>))}
+    {levels.map(y=>windowX.filter(x=>!(x===0 && y===1.85) && !(x===3 && y<6.3)).map(x=><WindowBay key={"rear-"+x+"-"+y} position={[x,y,13.545]}/>))}
+    {/* Full-height tempered glazing is on the entrance facade, immediately to the right of the metal door. */}
+    <EntranceRightFullHeightTemperedGlazing />
     {levels.map(y=>windowZ.map(z=><WindowBay key={"left-"+z+"-"+y} position={[-4.305,y,z]} rotation={Math.PI/2}/>))}
-    {levels.map(y=>windowZ.filter(z=>!(z===8.0 && y<6.3)).map(z=><WindowBay key={"right-"+z+"-"+y} position={[7.405,y,z]} rotation={Math.PI/2}/>))}
-    <EastFullHeightTemperedGlazing />
+    {levels.map(y=>windowZ.filter(z=>!(z===8.0 && y>=6.3)).map(z=><WindowBay key={"right-"+z+"-"+y} position={[7.405,y,z]} rotation={Math.PI/2}/>))}
   </group>;
 }
