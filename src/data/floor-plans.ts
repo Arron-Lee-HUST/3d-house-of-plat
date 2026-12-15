@@ -61,7 +61,7 @@ const secondFloorRooms = [
   makeRoom("F2","F2-bedroom-ne","卧室",[[753,231],[878,231],[878,369],[753,369]],[815,300],0),
   makeRoom("F2","F2-study","书房",[[800,388],[878,388],[878,458],[800,458]],[839,423],0),
   makeRoom("F2","F2-bath-sw","卫生间",[[585.667,458],[654,458],[654,520],[585.667,520]],[620,489],0),
-  makeRoom("F2","F2-entry-corridor-sw","入室通道（净宽1400mm）",[[539,458],[585.667,458],[585.667,520],[539,520]],[562.333,489],0),
+  makeRoom("F2","F2-entry-corridor-sw","卧室前室（净宽1400mm）",[[539,458],[585.667,458],[585.667,520],[539,520]],[562.333,489],0),
   makeRoom("F2","F2-bedroom-sw","卧室",[[539,520],[585.667,520],[654,520],[654,626],[539,626]],[596,573],0),
   makeRoom("F2","F2-closet","衣帽间",[[654,458],[753,458],[753,626],[654,626]],[703,540],0),
   makeRoom("F2","F2-bath-se","卫生间",[[753,458],[878,458],[878,520],[753,520]],[815,489],0),
@@ -74,7 +74,7 @@ const thirdFloorRooms = [
   makeRoom("F3","F3-bedroom-ne","卧室",[[753,241],[878,241],[878,393],[753,393]],[815,310],0),
   makeRoom("F3","F3-study","书房",[[800,393],[878,393],[878,469],[800,469]],[839,431],0),
   makeRoom("F3","F3-bath-sw","卫生间",[[585.667,469],[654,469],[654,520],[585.667,520]],[620,494],0),
-  makeRoom("F3","F3-entry-corridor-sw","入室通道（净宽1400mm）",[[539,469],[585.667,469],[585.667,520],[539,520]],[562.333,494],0),
+  makeRoom("F3","F3-entry-corridor-sw","卧室前室（净宽1400mm）",[[539,469],[585.667,469],[585.667,520],[539,520]],[562.333,494],0),
   makeRoom("F3","F3-bedroom-sw","卧室",[[539,520],[585.667,520],[654,520],[654,630],[539,630]],[596,574],0),
   makeRoom("F3","F3-closet","衣帽间",[[654,469],[768,469],[768,590],[654,590]],[710,530],0),
   makeRoom("F3","F3-balcony","露台",[[768,469],[878,469],[878,630],[768,630]],[823,550],0),
@@ -99,14 +99,14 @@ export const floorPlans: Record<FloorId, FloorPlanGeometry> = {
     id: "F2", sourcePage: 6,
     outline: polygon([[539,231],[878,231],[878,388],[902,388],[902,458],[878,458],[878,626],[539,626],[539,458],[507,458],[507,369],[539,369]]),
     outlineEvidence: "ESTIMATED",
-    note: "PDF第6页二层；西南卧室采用1400mm净宽专用入室通道，沿卫生间左侧进入卧室；卫生间独立封闭并从公共通道单独进出。房间分区为扫描图估算。",
+    note: "PDF第6页二层；西南卧室采用酒店式前室：从楼梯公共走道经入口门进入1400mm净宽前室，卫生间门开向前室，前室末端敞开进入卧室；卫生间与卧室之间保留实体隔墙。房间分区为扫描图估算。",
     rooms: secondFloorRooms,
   },
   F3: {
     id: "F3", sourcePage: 7,
     outline: polygon([[539,241],[878,241],[878,393],[899,393],[899,469],[878,469],[768,469],[768,590],[654,590],[654,630],[539,630],[539,469],[510,469],[510,378],[539,378]]),
     outlineEvidence: "ESTIMATED",
-    note: "PDF第7页三层；西南卧室采用1400mm净宽专用入室通道，沿卫生间左侧进入卧室；卫生间独立封闭并从公共通道单独进出。露台作为独立室外区域标注，不计入封闭房间；退台及悬挑结构待核验。",
+    note: "PDF第7页三层；西南卧室采用酒店式前室：从楼梯公共走道经入口门进入1400mm净宽前室，卫生间门开向前室，前室末端敞开进入卧室；卫生间与卧室之间保留实体隔墙。露台作为独立室外区域标注，不计入封闭房间；退台及悬挑结构待核验。",
     rooms: thirdFloorRooms,
   },
 };
@@ -145,8 +145,8 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
       // occupying half of each wall run. Kitchen and dining remain fully connected.
       const isF1 = floor.id === "F1";
       const foyerBoundary = isF1 && room.id === "F1-entry";
-      const openPassageToBedroom = (floor.id === "F2" && room.id === "F2-bedroom-sw"
-        || floor.id === "F3" && room.id === "F3-bedroom-sw")
+      const openPassageToBedroom = (floor.id === "F2" && (room.id === "F2-bedroom-sw" || room.id === "F2-entry-corridor-sw")
+        || floor.id === "F3" && (room.id === "F3-bedroom-sw" || room.id === "F3-entry-corridor-sw"))
         && Math.abs(start.z - fromPlanPixel(0,520).z) < 0.03
         && Math.abs(end.z - fromPlanPixel(0,520).z) < 0.03
         && Math.min(start.x,end.x) >= fromPlanPixel(539,0).x - 0.03
@@ -163,8 +163,9 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
         && (room.id === "F1-kitchen" || room.id === "F1-dining")
         && Math.abs(start.z - fromPlanPixel(0,294).z) < 0.03
         && Math.abs(end.z - fromPlanPixel(0,294).z) < 0.03;
-      // Adjacent rooms also contribute the same shared edge. Suppress those
-      // duplicate-side segments so the foyer stays physically open on both sides.
+      // The hotel-style bedroom vestibule must remain completely open into the bedroom.
+      // Both the vestibule polygon and bedroom polygon contribute this shared edge,
+      // so suppress it from BOTH sides; the adjacent bathroom-bedroom edge remains a wall.
       const foyerToLivingWallRun = isF1 && room.id === "F1-living"
         && Math.abs(start.x - fromPlanPixel(753,0).x) < 0.03
         && Math.abs(end.x - fromPlanPixel(753,0).x) < 0.03
