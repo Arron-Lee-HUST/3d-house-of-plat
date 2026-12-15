@@ -152,8 +152,6 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
       const foyerBoundary = isF1 && room.id === "F1-entry";
       const openPassageDefinitions = [
         {floor:"F2", rooms:["F2-bedroom-sw","F2-entry-corridor-sw"], axis:"z", value:520, min:585.667, max:654},
-        {floor:"F2", rooms:["F2-bedroom-nw","F2-entry-corridor-nw"], axis:"x", value:654, min:322, max:369},
-        {floor:"F2", rooms:["F2-bedroom-ne","F2-entry-corridor-ne"], axis:"x", value:753, min:322, max:369},
         {floor:"F2", rooms:["F2-bedroom-se","F2-entry-corridor-se"], axis:"z", value:520, min:753, max:878},
         {floor:"F3", rooms:["F3-bedroom-sw","F3-entry-corridor-sw"], axis:"z", value:520, min:539, max:585.667},
         {floor:"F3", rooms:["F3-bedroom-nw","F3-entry-corridor-nw"], axis:"x", value:607.333, min:241, max:378},
@@ -260,6 +258,8 @@ export const planOpenings: PlanOpening[] = [
   {id:"F3-corridor-entry-ne",floorId:"F3",kind:"door",center:fromPlanPixel(776.333,393),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北卧室前室入口，从楼层公共通道进入"},
   {id:"F2-bath-entry-nw",floorId:"F2",kind:"door",center:fromPlanPixel(679,322),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卫生间门位于卫生间与前室之间，朝向独立前室"},
   {id:"F2-bath-entry-ne",floorId:"F2",kind:"door",center:fromPlanPixel(728,322),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北卫生间门位于卫生间与前室之间，朝向独立前室"},
+  {id:"F2-bedroom-entry-nw",floorId:"F2",kind:"door",center:fromPlanPixel(654,345.5),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北套间前室进入卧室的门洞，墙体保留并设置通行门洞"},
+  {id:"F2-bedroom-entry-ne",floorId:"F2",kind:"door",center:fromPlanPixel(753,345.5),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北套间前室进入卧室的门洞，墙体保留并设置通行门洞"},
   {id:"F2-bath-entry-sw",floorId:"F2",kind:"door",center:fromPlanPixel(585.667,489),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南套间卫生间门开向独立前室，不直接朝向公共走道"},
   {id:"F2-corridor-entry-sw",floorId:"F2",kind:"door",center:fromPlanPixel(620,458),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南套间独立前室入口，从楼层公共通道进入，净宽约1400mm"},
   {id:"F2-bath-entry-se",floorId:"F2",kind:"door",center:fromPlanPixel(825.333,489),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东南套间卫生间门开向独立前室，不直接朝向公共走道"},
