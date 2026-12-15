@@ -55,23 +55,28 @@ const firstFloorRooms = [
   makeRoom("F1","F1-stair","楼梯间",[[510,378],[654,378],[654,469],[510,469]],[580,423],0),
 ];
 const secondFloorRooms = [
-  makeRoom("F2","F2-bedroom-nw","卧室",[[539,231],[654,231],[654,369],[539,369]],[596,298],0),
+  makeRoom("F2","F2-bedroom-nw","卧室",[[539,231],[607.333,231],[607.333,369],[539,369]],[573,300],0),
+  makeRoom("F2","F2-entry-corridor-nw","卧室前室（净宽1400mm）",[[607.333,231],[654,231],[654,369],[607.333,369]],[630.667,300],0),
   makeRoom("F2","F2-bath-nw","卫生间",[[654,231],[704,231],[704,369],[654,369]],[679,300],0),
   makeRoom("F2","F2-bath-ne","卫生间",[[704,231],[753,231],[753,369],[704,369]],[728,300],0),
-  makeRoom("F2","F2-bedroom-ne","卧室",[[753,231],[878,231],[878,369],[753,369]],[815,300],0),
+  makeRoom("F2","F2-bedroom-ne","卧室",[[799.667,231],[878,231],[878,369],[799.667,369]],[839,300],0),
+  makeRoom("F2","F2-entry-corridor-ne","卧室前室（净宽1400mm）",[[753,231],[799.667,231],[799.667,369],[753,369]],[776.333,300],0),
   makeRoom("F2","F2-study","书房",[[800,388],[878,388],[878,458],[800,458]],[839,423],0),
   makeRoom("F2","F2-bath-sw","卫生间",[[585.667,458],[654,458],[654,520],[585.667,520]],[620,489],0),
   makeRoom("F2","F2-entry-corridor-sw","卧室前室（净宽1400mm）",[[539,458],[585.667,458],[585.667,520],[539,520]],[562.333,489],0),
   makeRoom("F2","F2-bedroom-sw","卧室",[[539,520],[585.667,520],[654,520],[654,626],[539,626]],[596,573],0),
   makeRoom("F2","F2-closet","衣帽间",[[654,458],[753,458],[753,626],[654,626]],[703,540],0),
   makeRoom("F2","F2-bath-se","卫生间",[[753,458],[878,458],[878,520],[753,520]],[815,489],0),
-  makeRoom("F2","F2-bedroom-se","卧室",[[753,520],[878,520],[878,626],[753,626]],[815,573],0),
+  makeRoom("F2","F2-entry-corridor-se","卧室前室（净宽1400mm）",[[753,520],[799.667,520],[799.667,626],[753,626]],[776.333,573],0),
+  makeRoom("F2","F2-bedroom-se","卧室",[[799.667,520],[878,520],[878,626],[799.667,626]],[839,573],0),
 ];
 const thirdFloorRooms = [
-  makeRoom("F3","F3-bedroom-nw","卧室",[[539,241],[654,241],[654,378],[539,378]],[596,307],0),
+  makeRoom("F3","F3-bedroom-nw","卧室",[[539,241],[607.333,241],[607.333,378],[539,378]],[573,309],0),
+  makeRoom("F3","F3-entry-corridor-nw","卧室前室（净宽1400mm）",[[607.333,241],[654,241],[654,378],[607.333,378]],[630.667,309],0),
   makeRoom("F3","F3-bath-nw","卫生间",[[654,241],[704,241],[704,378],[654,378]],[679,309],0),
   makeRoom("F3","F3-bath-ne","卫生间",[[704,241],[753,241],[753,378],[704,378]],[728,309],0),
-  makeRoom("F3","F3-bedroom-ne","卧室",[[753,241],[878,241],[878,393],[753,393]],[815,310],0),
+  makeRoom("F3","F3-bedroom-ne","卧室",[[799.667,241],[878,241],[878,393],[799.667,393]],[839,310],0),
+  makeRoom("F3","F3-entry-corridor-ne","卧室前室（净宽1400mm）",[[753,241],[799.667,241],[799.667,393],[753,393]],[776.333,317],0),
   makeRoom("F3","F3-study","书房",[[800,393],[878,393],[878,469],[800,469]],[839,431],0),
   makeRoom("F3","F3-bath-sw","卫生间",[[585.667,469],[654,469],[654,520],[585.667,520]],[620,494],0),
   makeRoom("F3","F3-entry-corridor-sw","卧室前室（净宽1400mm）",[[539,469],[585.667,469],[585.667,520],[539,520]],[562.333,494],0),
@@ -99,14 +104,14 @@ export const floorPlans: Record<FloorId, FloorPlanGeometry> = {
     id: "F2", sourcePage: 6,
     outline: polygon([[539,231],[878,231],[878,388],[902,388],[902,458],[878,458],[878,626],[539,626],[539,458],[507,458],[507,369],[539,369]]),
     outlineEvidence: "ESTIMATED",
-    note: "PDF第6页二层；西南卧室采用酒店式前室：从楼梯公共走道经入口门进入1400mm净宽前室，卫生间门开向前室，前室末端敞开进入卧室；卫生间与卧室之间保留实体隔墙。房间分区为扫描图估算。",
+    note: "PDF第6页二层；四间卧室均采用酒店式独立前室，净宽1400mm：由公共走道进入前室，卫生间门开向前室，前室敞开进入卧室；卫生间与卧室之间保留实体隔墙。房间分区为扫描图估算。",
     rooms: secondFloorRooms,
   },
   F3: {
     id: "F3", sourcePage: 7,
     outline: polygon([[539,241],[878,241],[878,393],[899,393],[899,469],[878,469],[768,469],[768,590],[654,590],[654,630],[539,630],[539,469],[510,469],[510,378],[539,378]]),
     outlineEvidence: "ESTIMATED",
-    note: "PDF第7页三层；西南卧室采用酒店式前室：从楼梯公共走道经入口门进入1400mm净宽前室，卫生间门开向前室，前室末端敞开进入卧室；卫生间与卧室之间保留实体隔墙。露台作为独立室外区域标注，不计入封闭房间；退台及悬挑结构待核验。",
+    note: "PDF第7页三层；三间卧室均采用酒店式独立前室，净宽1400mm：由公共走道进入前室，卫生间门开向前室，前室敞开进入卧室；卫生间与卧室之间保留实体隔墙。露台作为独立室外区域标注，不计入封闭房间；退台及悬挑结构待核验。",
     rooms: thirdFloorRooms,
   },
 };
@@ -145,12 +150,26 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
       // occupying half of each wall run. Kitchen and dining remain fully connected.
       const isF1 = floor.id === "F1";
       const foyerBoundary = isF1 && room.id === "F1-entry";
-      const openPassageToBedroom = (floor.id === "F2" && (room.id === "F2-bedroom-sw" || room.id === "F2-entry-corridor-sw")
-        || floor.id === "F3" && (room.id === "F3-bedroom-sw" || room.id === "F3-entry-corridor-sw"))
-        && Math.abs(start.z - fromPlanPixel(0,520).z) < 0.03
-        && Math.abs(end.z - fromPlanPixel(0,520).z) < 0.03
-        && Math.min(start.x,end.x) >= fromPlanPixel(539,0).x - 0.03
-        && Math.max(start.x,end.x) <= fromPlanPixel(585.667,0).x + 0.03;
+      const openPassageDefinitions = [
+        {floor:"F2", rooms:["F2-bedroom-sw","F2-entry-corridor-sw"], axis:"z", value:520, min:539, max:585.667},
+        {floor:"F2", rooms:["F2-bedroom-nw","F2-entry-corridor-nw"], axis:"x", value:607.333, min:231, max:369},
+        {floor:"F2", rooms:["F2-bedroom-ne","F2-entry-corridor-ne"], axis:"x", value:799.667, min:231, max:369},
+        {floor:"F2", rooms:["F2-bedroom-se","F2-entry-corridor-se"], axis:"x", value:799.667, min:520, max:626},
+        {floor:"F3", rooms:["F3-bedroom-sw","F3-entry-corridor-sw"], axis:"z", value:520, min:539, max:585.667},
+        {floor:"F3", rooms:["F3-bedroom-nw","F3-entry-corridor-nw"], axis:"x", value:607.333, min:241, max:378},
+        {floor:"F3", rooms:["F3-bedroom-ne","F3-entry-corridor-ne"], axis:"x", value:799.667, min:241, max:393},
+      ];
+      const openPassageToBedroom = openPassageDefinitions.some((edge) => {
+        if (edge.floor !== floor.id || !edge.rooms.includes(room.id)) return false;
+        if (edge.axis === "x") return Math.abs(start.x-fromPlanPixel(edge.value,0).x)<0.03
+          && Math.abs(end.x-fromPlanPixel(edge.value,0).x)<0.03
+          && Math.min(start.z,end.z)>=fromPlanPixel(0,edge.min).z-0.03
+          && Math.max(start.z,end.z)<=fromPlanPixel(0,edge.max).z+0.03;
+        return Math.abs(start.z-fromPlanPixel(0,edge.value).z)<0.03
+          && Math.abs(end.z-fromPlanPixel(0,edge.value).z)<0.03
+          && Math.min(start.x,end.x)>=fromPlanPixel(edge.min,0).x-0.03
+          && Math.max(start.x,end.x)<=fromPlanPixel(edge.max,0).x+0.03;
+      });
       const diningFoyerOpening = isF1 && room.id === "F1-dining"
         && Math.abs(start.x - fromPlanPixel(753,0).x) < 0.03
         && Math.abs(end.x - fromPlanPixel(753,0).x) < 0.03
@@ -234,15 +253,20 @@ export const planOpenings: PlanOpening[] = [
   {id:"F1-door-bath",floorId:"F1",kind:"door",center:fromPlanPixel(753,430),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"公卫门，按门扇符号估算"},
   {id:"F1-door-dining-foyer",floorId:"F1",kind:"door",center:fromPlanPixel(753,343),width:0.9,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"由餐厅进入门厅的通行门洞；厨房经开放式餐厅进入门厅"},
   {id:"F1-door-tea",floorId:"F1",kind:"door",center:fromPlanPixel(654,585),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"茶室门，按门扇符号估算"},
-  {id:"F2-bath-entry-nw",floorId:"F2",kind:"door",center:fromPlanPixel(666,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卫生间为独立封闭空间，门从楼层公共通道进入；不与卧室连通"},
-  {id:"F2-bath-entry-ne",floorId:"F2",kind:"door",center:fromPlanPixel(716,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北卫生间为独立封闭空间，门从楼层公共通道进入；不与卧室连通"},
+  {id:"F2-corridor-entry-nw",floorId:"F2",kind:"door",center:fromPlanPixel(630.667,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卧室前室入口，从楼层公共通道进入"},
+  {id:"F2-corridor-entry-ne",floorId:"F2",kind:"door",center:fromPlanPixel(776.333,369),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北卧室前室入口，从楼层公共通道进入"},
+  {id:"F2-corridor-entry-se",floorId:"F2",kind:"door",center:fromPlanPixel(753,573),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东南卧室前室入口，从中央公共通道进入"},
+  {id:"F3-corridor-entry-nw",floorId:"F3",kind:"door",center:fromPlanPixel(630.667,378),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西北卧室前室入口，从楼层公共通道进入"},
+  {id:"F3-corridor-entry-ne",floorId:"F3",kind:"door",center:fromPlanPixel(776.333,393),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北卧室前室入口，从楼层公共通道进入"},
+  {id:"F2-bath-entry-nw",floorId:"F2",kind:"door",center:fromPlanPixel(654,300),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西北卫生间门开向西北卧室专用前室"},
+  {id:"F2-bath-entry-ne",floorId:"F2",kind:"door",center:fromPlanPixel(753,300),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东北卫生间门开向东北卧室专用前室"},
   {id:"F2-bath-entry-sw",floorId:"F2",kind:"door",center:fromPlanPixel(585.667,489),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南卫生间门开向卧室专用入室通道，位于卫生间与通道之间的侧墙；不朝向楼梯公共走道"},
   {id:"F2-corridor-entry-sw",floorId:"F2",kind:"door",center:fromPlanPixel(562.333,458),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层西南卧室专用入室通道入口，从楼层公共通道进入，通道净宽1400mm"},
-  {id:"F2-bath-entry-se",floorId:"F2",kind:"door",center:fromPlanPixel(815,458),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东南卫生间独立入口朝向中央公共通道，位于通道边界；不与卧室连通"},
+  {id:"F2-bath-entry-se",floorId:"F2",kind:"door",center:fromPlanPixel(776.333,520),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"二层东南卫生间门开向东南卧室专用前室"},
   {id:"F2-door-study",floorId:"F2",kind:"door",center:fromPlanPixel(800,425),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
   {id:"F2-door-closet",floorId:"F2",kind:"door",center:fromPlanPixel(704,458),width:0.78,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"衣帽间入口，按门扇符号估算"},
-  {id:"F3-bath-entry-nw",floorId:"F3",kind:"door",center:fromPlanPixel(666,378),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西北卫生间为独立封闭空间，门从楼层公共通道进入；不与卧室连通"},
-  {id:"F3-bath-entry-ne",floorId:"F3",kind:"door",center:fromPlanPixel(716,378),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北卫生间为独立封闭空间，门从楼层公共通道进入；不与卧室连通"},
+  {id:"F3-bath-entry-nw",floorId:"F3",kind:"door",center:fromPlanPixel(654,309.5),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西北卫生间门开向西北卧室专用前室"},
+  {id:"F3-bath-entry-ne",floorId:"F3",kind:"door",center:fromPlanPixel(753,309.5),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层东北卫生间门开向东北卧室专用前室"},
   {id:"F3-bath-entry-sw",floorId:"F3",kind:"door",center:fromPlanPixel(585.667,494.5),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南卫生间门开向卧室专用入室通道，位于卫生间与通道之间的侧墙；不朝向楼梯公共走道"},
   {id:"F3-corridor-entry-sw",floorId:"F3",kind:"door",center:fromPlanPixel(562.333,469),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层西南卧室专用入室通道入口，从楼层公共通道进入，通道净宽1400mm"},
   {id:"F3-door-closet",floorId:"F3",kind:"door",center:fromPlanPixel(710,469),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层衣帽间面向楼梯通道的出入口"},
