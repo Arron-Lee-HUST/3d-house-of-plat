@@ -2,29 +2,32 @@ import {useMemo} from "react";
 import * as THREE from "three";
 import {surfaceTexture} from "./surface-textures";
 import {ROOF} from "../../data/grid";
+import {roofSpec, type P3} from "../../data/roof";
 
-interface Props { visible:boolean; exploded:boolean }
-type P = [number, number, number];
+interface Props { visible: boolean; exploded: boolean }
+type P = P3;
 
 /**
- * 把单个坡面做成**有厚度**的实体板（P0-5）。
- * 原实现是 3 顶点单层面片，从下方仰视必然是一张纸；出檐后需要看到檩下口和封檐板。
+ * 把凸多边形坡面挤出成**有厚度**的实体板。
+ *
+ * 旧版只支持 3 顶点单层面片；四坡顶的长边坡面是梯形，需要 n 边形：
+ * 顶面扇形三角化 + 底面反绕 + n 个侧面（板厚断面）。
  */
-export function prismGeometry(top: [P, P, P], thickness: number) {
+export function polygonPrism(poly: P[], thickness: number) {
   const pos: number[] = [];
   const uv: number[] = [];
+  const S = 0.72;                                     // 瓦片贴图尺度：1 tile ≈ 1.4 m
+  const bot = poly.map(v => [v[0], v[1] - thickness, v[2]] as P);
   const push = (a: P, u: number, v: number) => { pos.push(a[0], a[1], a[2]); uv.push(u, v); };
-  const bot = top.map(v => [v[0], v[1] - thickness, v[2]] as P) as [P, P, P];
-  const S = 0.72;                               // 瓦片贴图尺度：1 tile ≈ 1.4m
 
-  // 上表面
-  for (const v of top) push(v, v[0] * S, v[2] * S);
-  // 下表面（檐底/天花侧，绕向相反）
-  for (const v of [bot[0], bot[2], bot[1]]) push(v, v[0] * S, v[2] * S);
-  // 三个侧面（板厚断面）
-  for (let i = 0; i < 3; i++) {
-    const a = top[i], b = top[(i + 1) % 3];
-    const a2 = bot[i], b2 = bot[(i + 1) % 3];
+  for (let i = 1; i < poly.length - 1; i++)
+    for (const a of [poly[0], poly[i], poly[i + 1]]) push(a, a[0] * S, a[2] * S);
+  for (let i = 1; i < poly.length - 1; i++)
+    for (const a of [bot[0], bot[i + 1], bot[i]]) push(a, a[0] * S, a[2] * S);
+
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const a2 = bot[i], b2 = bot[(i + 1) % poly.length];
     const len = Math.hypot(b[0] - a[0], b[2] - a[2]);
     push(a, 0, 0); push(b, len * S, 0); push(b2, len * S, thickness * S);
     push(a, 0, 0); push(b2, len * S, thickness * S); push(a2, 0, thickness * S);
@@ -37,22 +40,25 @@ export function prismGeometry(top: [P, P, P], thickness: number) {
   return g;
 }
 
-function RoofFacet({vertices, name, color = "#5f4c46"}: {vertices:[P,P,P]; name:string; color?:string}) {
-  const geometry = useMemo(() => prismGeometry(vertices, ROOF.thickness), [vertices]);
+/** 兼容旧的三顶点调用（verify-geometry 仍在用） */
+export const prismGeometry = (tri: [P, P, P], thickness: number) => polygonPrism(tri, thickness);
+
+function Facet({poly, name}: {poly: P[]; name: string}) {
+  const geometry = useMemo(() => polygonPrism(poly, ROOF.thickness), [poly]);
   return <mesh geometry={geometry} castShadow receiveShadow name={name}>
-    <meshStandardMaterial color={color} map={surfaceTexture("roof")}
+    <meshStandardMaterial color="#5f4c46" map={surfaceTexture("roof")}
       bumpMap={surfaceTexture("roof")} bumpScale={0.04}
       roughness={0.9} metalness={0.02} side={THREE.DoubleSide}/>
   </mesh>;
 }
 
 /** 封檐板：檐口外侧的白色立板，形成真实檐口阴影线 */
-function Fascia({start, end, name}: {start:[number,number]; end:[number,number]; name:string}) {
-  const dx = end[0] - start[0], dz = end[1] - start[1];
+function Fascia({a, b, name, elevation}: {a: [number, number]; b: [number, number]; name: string; elevation: number}) {
+  const dx = b[0] - a[0], dz = b[1] - a[1];
   const len = Math.hypot(dx, dz);
   if (len < 0.05) return null;
   return <mesh
-    position={[(start[0] + end[0]) / 2, ROOF.eave - ROOF.thickness - ROOF.fasciaDrop / 2, (start[1] + end[1]) / 2]}
+    position={[(a[0] + b[0]) / 2, elevation - ROOF.thickness - ROOF.fasciaDrop / 2, (a[1] + b[1]) / 2]}
     rotation={[0, -Math.atan2(dz, dx), 0]}
     castShadow receiveShadow name={name}>
     <boxGeometry args={[len + ROOF.fasciaThickness, ROOF.fasciaDrop, ROOF.fasciaThickness]}/>
@@ -60,21 +66,24 @@ function Fascia({start, end, name}: {start:[number,number]; end:[number,number];
   </mesh>;
 }
 
-/** 脊瓦：沿脊线挤出的梯形断面（原来是圆柱） */
-function RidgeCap({start, end, name, width = 0.26, height = 0.14}: {start:P; end:P; name:string; width?:number; height?:number}) {
+/** 脊瓦：沿脊线挤出的梯形断面 */
+function RidgeCap({start, end, name}: {start: P; end: P; name: string}) {
   const a = new THREE.Vector3(...start), b = new THREE.Vector3(...end);
   const d = b.clone().sub(a);
+  if (d.length() < 0.05) return null;
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.clone().normalize());
   return <mesh position={a.clone().add(b).multiplyScalar(0.5)} quaternion={q} castShadow name={name}>
-    <boxGeometry args={[width, height, d.length()]}/>
+    <boxGeometry args={[0.26, 0.14, d.length()]}/>
     <meshStandardMaterial color="#47372f" roughness={0.8} metalness={0.05}/>
   </mesh>;
 }
 
-function TrimLine({start, end, radius = 0.04, name}: {start:P; end:P; radius?:number; name:string}) {
+/** 斜脊压线 */
+function TrimLine({start, end, name, radius = 0.045}: {start: P; end: P; name: string; radius?: number}) {
   const a = new THREE.Vector3(...start), b = new THREE.Vector3(...end), d = b.clone().sub(a);
+  if (d.length() < 0.05) return null;
   return <mesh position={a.clone().add(b).multiplyScalar(0.5)}
-    quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), d.clone().normalize())}
+    quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())}
     castShadow name={name}>
     <cylinderGeometry args={[radius, radius, d.length(), 8]}/>
     <meshStandardMaterial color="#4d3c36" roughness={0.82} metalness={0.12}/>
@@ -82,111 +91,75 @@ function TrimLine({start, end, radius = 0.04, name}: {start:P; end:P; radius?:nu
 }
 
 /**
- * 屋面（P0-5）
+ * 收边泛水 / 封檐板（缺口边缘）
  *
- * 图纸依据：第 8 页屋面平面 + 第 9~12 页立面 + 第 13 页剖面。
- *   檐口 9.500；①~⑥ 轴立面脊高 12.000；A–F 轴立面脊高 12.500（已确认为最高点）。
+ * 屋面被露台缺口切开后，断口会露出 150mm 板厚断面。真实做法是在断口边缘包一道
+ * 金属泛水：上面一条盖板压住卷材，下面一条滴水裙板把水甩离墙面。
  *
- * 与原实现的差别：
- *   1. 屋面外扩 ROOF.overhang(0.75m) —— 原来屋面与墙外皮齐平，出檐≈0，体量感像一摞盒子。
- *   2. 每个坡面做成 150mm 厚的实体板 —— 原来是无厚度三角面片。
- *   3. 檐口加白色封檐板 —— 形成真实檐口阴影线。
- *   4. 屋脊改用梯形断面脊瓦 —— 原来是一根圆柱。
+ * 边缘可能是斜的（同一坡面上不同 x 处标高不同），所以用"沿线 + 世界向上"构造正交基，
+ * 而不是只绕 Y 旋转 —— 否则盖板两端会翘出屋面。
+ */
+function VergeFlashing({start, end, name}: {start: P; end: P; name: string}) {
+  const a = new THREE.Vector3(...start), b = new THREE.Vector3(...end);
+  const dir = b.clone().sub(a);
+  const len = dir.length();
+  if (len < 0.12) return null;
+
+  const xAxis = dir.clone().normalize();
+  const up = new THREE.Vector3(0, 1, 0);
+  let zAxis = new THREE.Vector3().crossVectors(xAxis, up);
+  if (zAxis.lengthSq() < 1e-8) zAxis.set(1, 0, 0);
+  zAxis.normalize();
+  const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
+  const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis));
+
+  return <group position={a.clone().add(b).multiplyScalar(0.5)} quaternion={quat} name={name}>
+    {/* 盖板：压在断口上，两侧各探出 0.11 */}
+    <mesh position={[0, 0.022, 0]} castShadow receiveShadow>
+      <boxGeometry args={[len, 0.05, 0.22]}/>
+      <meshStandardMaterial color="#c8c5bb" metalness={0.58} roughness={0.42}/>
+    </mesh>
+    {/* 滴水裙板 */}
+    <mesh position={[0, -0.085, 0]}>
+      <boxGeometry args={[len, 0.17, 0.035]}/>
+      <meshStandardMaterial color="#b8b5ab" metalness={0.55} roughness={0.48}/>
+    </mesh>
+    {/* 檐口翻边（压条） */}
+    <mesh position={[0, 0.052, 0]}>
+      <boxGeometry args={[len, 0.018, 0.06]}/>
+      <meshStandardMaterial color="#d6d3c9" metalness={0.6} roughness={0.38}/>
+    </mesh>
+  </group>;
+}
+
+/**
+ * 屋面（P0-5 重做 · 2026-12-15）
  *
- * 待做（本轮未含）：东南露台的"无顶"需要在坡面上真开洞（当前屋面几何仍覆盖露台，
- * 只有檐底板开了洞），需按露台轮廓裁剪坡面多边形。
+ * 用户明确指令：
+ *   1. 顶层是正常楼层，**屋顶就是屋顶，不是阁楼** → 檐口 9.500 直接起坡，无阁楼层
+ *   2. **简化**：单一坡度 + 每块一道正脊（旧版两条互相垂直的脊 → "错乱"的来源）
+ *   3. **只覆盖房间部分**：轮廓由 F3 房间派生；东南露天晾晒露台在房间之外 → 不覆盖
+ *
+ * 所有几何来自 data/roof.ts 的 roofSpec()，本组件不含任何建筑绝对坐标。
  */
 export default function RoofAssembly({visible, exploded}: Props) {
   if (!visible) return null;
 
+  const spec = useMemo(() => roofSpec(), []);
   const lift = exploded ? 1.4 : 0;
-  const e = ROOF.eave;
-  const O = ROOF.overhang;
-
-  // 墙面外皮（含 240 墙），再外扩出檐
-  const west = -4.35 - O;
-  const east = 7.35 + O;
-  const front = -0.3 - O;
-  const rear = 13.35 + O;
-  const midX = 1.5, midZ = 6.75;
-  const lowRidge = ROOF.ridgeLow, highRidge = ROOF.ridgeHigh;
-
-  const northRidge: P = [midX, lowRidge, front];
-  const northRidgeEnd: P = [midX, lowRidge, midZ];
-  const crossRidgeA: P = [-0.75, highRidge, midZ];
-  const crossRidgeB: P = [4.1, highRidge, midZ];
-
-  const westFront: P = [west, e, front], eastFront: P = [east, e, front];
-  const westRear: P = [west, e, rear], eastRear: P = [east, e, rear];
-  const westMid: P = [west, e, midZ], eastMid: P = [east, e, midZ];
-  const northWest: P = [west, e, front], northEast: P = [east, e, front];
-  const highWest: P = [west, highRidge, midZ], highEast: P = [east, highRidge, midZ];
 
   return <group position={[0, lift, 0]} name="ROOF_ASSEMBLY">
-    {/* 檐口封檐板：四面一圈，白色 */}
-    <Fascia start={[west, front]} end={[east, front]} name="FASCIA_FRONT"/>
-    <Fascia start={[west, rear]} end={[east, rear]} name="FASCIA_REAR"/>
-    <Fascia start={[west, front]} end={[west, rear]} name="FASCIA_WEST"/>
-    <Fascia start={[east, front]} end={[east, rear]} name="FASCIA_EAST"/>
+    {spec.blocks.map(block => <group key={block.id} name={`ROOF_BLOCK_${block.id}`}>
+      {block.facets.map(f => <Facet key={f.name} poly={f.poly} name={f.name}/>)}
 
-    {/* 低脊族：前段（脊高 12.000） */}
-    <group name="ROOF_ZONE_NORTH_12M">
-      <RoofFacet name="ROOF_NORTH_WEST_PLANE" vertices={[northWest, westMid, northRidgeEnd]}/>
-      <RoofFacet name="ROOF_NORTH_WEST_FRONT_PLANE" vertices={[northWest, northRidgeEnd, northRidge]}/>
-      <RoofFacet name="ROOF_NORTH_EAST_PLANE" vertices={[northEast, eastMid, northRidgeEnd]}/>
-      <RoofFacet name="ROOF_NORTH_EAST_FRONT_PLANE" vertices={[northEast, northRidgeEnd, northRidge]}/>
-      <RidgeCap start={northRidge} end={northRidgeEnd} name="RIDGE_CAP_12_000"/>
-      <TrimLine start={westMid} end={northRidgeEnd} name="NORTH_WEST_ROOF_HIP"/>
-      <TrimLine start={eastMid} end={northRidgeEnd} name="NORTH_EAST_ROOF_HIP"/>
-    </group>
+      {block.eaves.map(e => <Fascia key={e.name} a={e.a} b={e.b} name={e.name} elevation={spec.eave}/>)}
 
-    {/* 高脊族：后段（脊高 12.500） */}
-    <group name="ROOF_ZONE_CROSS_12_5M">
-      <RoofFacet color="#69544c" name="ROOF_CROSS_WEST_PLANE" vertices={[westMid, westRear, highWest]}/>
-      <RoofFacet color="#69544c" name="ROOF_CROSS_WEST_RETURN" vertices={[westMid, highWest, crossRidgeA]}/>
-      <RoofFacet color="#69544c" name="ROOF_CROSS_EAST_PLANE" vertices={[eastMid, eastRear, highEast]}/>
-      <RoofFacet color="#69544c" name="ROOF_CROSS_EAST_RETURN" vertices={[eastMid, highEast, crossRidgeB]}/>
-      <RidgeCap start={crossRidgeA} end={crossRidgeB} name="RIDGE_CAP_12_500"/>
-      <TrimLine start={westMid} end={highWest} name="CROSS_ROOF_WEST_RIDGE"/>
-      <TrimLine start={eastMid} end={highEast} name="CROSS_ROOF_EAST_RIDGE"/>
-    </group>
+      <RidgeCap start={block.ridgeStart} end={block.ridgeEnd} name={`RIDGE_CAP_${block.id}`}/>
 
-    {/* 檐底与三层露台洞口（露台的"无顶"目前只体现在这张檐底板上） */}
-    <group name="ROOF_CLOSURE_WITH_OPEN_TERRACE_VOID">
-      <mesh position={[0, e - ROOF.thickness - 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}
-        name="ROOF_UNDERSIDE_EXCLUDING_F3_OPEN_TERRACE">
-        <shapeGeometry args={[(() => {
-          const shape = new THREE.Shape();
-          shape.moveTo(west, -front); shape.lineTo(east, -front);
-          shape.lineTo(east, -rear); shape.lineTo(west, -rear); shape.closePath();
-          const terraceVoid = new THREE.Path();
-          const tx0 = (768 - 655) / (100 / 3), tx1 = (878 - 655) / (100 / 3);
-          const tz0 = (469 - 243) / (447 / 13.6), tz1 = (630 - 243) / (447 / 13.6);
-          terraceVoid.moveTo(tx0, -tz0); terraceVoid.lineTo(tx0, -tz1);
-          terraceVoid.lineTo(tx1, -tz1); terraceVoid.lineTo(tx1, -tz0); terraceVoid.closePath();
-          shape.holes.push(terraceVoid);
-          return shape;
-        })()]}/>
-        <meshStandardMaterial color="#554842" map={surfaceTexture("roof")} roughness={0.9} side={THREE.DoubleSide}/>
-      </mesh>
+      {block.hips.map(h => <TrimLine key={h.name} start={h.a} end={h.b} name={`${h.name}_TRIM`}/>)}
 
-      {/* 山墙收头：用实体三角封板，替代原来的面片补洞 */}
-      <RoofFacet color="#7a6960" name="ROOF_FRONT_GABLE_CLOSURE"
-        vertices={[[west, e - ROOF.thickness, front], [east, e - ROOF.thickness, front], [midX, lowRidge, front]]}/>
-      <RoofFacet color="#7a6960" name="ROOF_REAR_GABLE_WEST_CLOSURE"
-        vertices={[[west, e - ROOF.thickness, rear], [midX, e - ROOF.thickness, rear], [crossRidgeA[0], highRidge, rear]]}/>
-      <RoofFacet color="#7a6960" name="ROOF_REAR_GABLE_EAST_CLOSURE"
-        vertices={[[midX, e - ROOF.thickness, rear], [east, e - ROOF.thickness, rear], [crossRidgeB[0], highRidge, rear]]}/>
-    </group>
-
-    {/* 檐口与斜脊交接 */}
-    <group name="ROOF_EAVES_AND_INTERSECTIONS">
-      <TrimLine start={westFront} end={westRear} name="EAVE_WEST_9_500M"/>
-      <TrimLine start={eastFront} end={eastRear} name="EAVE_EAST_9_500M"/>
-      <TrimLine start={westFront} end={eastFront} name="EAVE_FRONT_9_500M"/>
-      <TrimLine start={westRear} end={eastRear} name="EAVE_REAR_9_500M"/>
-      <TrimLine start={westMid} end={crossRidgeA} name="VALLEY_WEST"/>
-      <TrimLine start={eastMid} end={crossRidgeB} name="VALLEY_EAST"/>
-    </group>
+      {/* 缺口边缘收边泛水：断口不再裸露板厚断面 */}
+      {block.notchEdges.map(n => <VergeFlashing key={n.name} start={n.a} end={n.b} name={n.name + "_FLASHING"}/>)}
+    </group>)}
   </group>;
 }

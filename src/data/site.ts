@@ -42,8 +42,14 @@ export interface SiteSpec {
   lamps: Pt[];
 }
 
-/** 退界（ESTIMATED：总平面未逐段量取） */
-export const SETBACK = { front: 7.0, rear: 3.5, side: 4.0 } as const;
+/**
+ * 退界（ESTIMATED：总平面未逐段量取）
+ *
+ * 2026-12-15 调整：院子扩到原宅基面积的 **1.40 倍**（476.9 → 668.6 ㎡），
+ * 让前院/侧院有足够的绿化与亭台尺度，观感更接近真实农家院。
+ * 分配比例沿用原来的前院 : 后院 ≈ 2 : 1。
+ */
+export const SETBACK = { front: 10.0, rear: 5.0, side: 5.8 } as const;
 /** 围墙（ESTIMATED：第 14 页立面未逐段量取） */
 export const YARD_WALL = { height: 2.0, thickness: 0.24, coping: 0.08 } as const;
 /** 大门 */
@@ -112,7 +118,7 @@ export function siteSpec(): SiteSpec {
   const trees: SiteSpec["trees"] = [];
   // 六角亭（亭台）：前院西侧，避开通道与木平台
   const pavilion: Pavilion = {
-    x: plot.x0 + 4.9, z: plot.z1 - 4.6,
+    x: plot.x0 + 4.6, z: plot.z1 - 3.5,
     radius: 2.3, columnHeight: 2.7, roofRise: 1.15, sides: 6,
   };
   const nearPavilion = (x: number, z: number, m = 0) =>

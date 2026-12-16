@@ -4,7 +4,21 @@ import {surfaceTexture} from "./surface-textures";
 
 interface Props { floorId:FloorId; baseElevation:number; topElevation:number; visible:boolean; cutaway:boolean }
 
-const FLOOR_STAIR:Record<FloorId,boolean>={B1:true,F1:true,F2:true,F3:true};
+/**
+ * 哪些楼层需要画"从本层往上走"的那一跑楼梯
+ *
+ * 注意：楼梯画在**本层分组**里、baseElevation=0 从本层地面起算，所以
+ *   F1 的这一跑 = 一层→二层
+ *   F2 的这一跑 = 二层→三层     ← 需要，保留
+ *   F3 的这一跑 = 三层→屋面     ← 不需要：屋面从檐口 9.500 直接起坡，上面没有阁楼/楼板。
+ *      之前 F3 也是 true，最后一跑从 6.300 冲到 9.500（含扶手 0.92 再高 10.4），
+ *      于是楼梯端头直接穿出屋面。见 verify-geometry 的"楼梯不穿屋面"校验。
+ */
+const FLOOR_STAIR:Record<FloorId,boolean>={B1:true,F1:true,F2:true,F3:false};
+/** 供 verify-geometry 校验（顶层无上行楼梯 / 楼梯顶不高于檐口） */
+export const floorStairFlags = FLOOR_STAIR;
+/** 扶手比踏步顶面高出约 0.92m，校验"不穿屋面"时要把这段算进去 */
+export const STAIR_HANDRAIL_RISE = 0.92;
 
 /** 踏步参数：踏面 270mm，踢面 = 层高 / 级数（3.3m → 165mm，共 20 级两跑） */
 const TREAD = 0.27;

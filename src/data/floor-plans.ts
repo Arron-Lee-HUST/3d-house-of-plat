@@ -268,7 +268,14 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
 export interface PlanOpening {
   id: string;
   floorId: FloorId;
-  kind: "door" | "window";
+  /**
+   * door  : 门（墙洞 + 门套 + 门扇）
+   * window: 窗（墙洞 + 窗框/玻璃 + 窗台套线）
+   * curtain: 通高幕墙/落地钢化玻璃（只挖墙洞，框料与玻璃由 FacadeDetails 的
+   *          FullHeightGlazing 单独生成 —— 否则 WallSegment 会再画一遍窗框，
+   *          玻璃上就会"多出两扇窗"）
+   */
+  kind: "door" | "window" | "curtain";
   center: PlanPoint;
   width: number;
   height: number;
@@ -312,8 +319,8 @@ export const planOpenings: PlanOpening[] = [
   {id:"F3-door-balcony",floorId:"F3",kind:"door",center:fromPlanPixel(768,530),width:1.0,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"三层由衣帽间/公共通道进入露台的出入口"},
   {id:"F3-door-study",floorId:"F3",kind:"door",center:fromPlanPixel(800,430),width:0.82,height:2.1,sillHeight:0,evidence:"ESTIMATED",note:"书房门，按门扇符号估算"},
   {id:"F1-window-north",floorId:"F1",kind:"window",center:fromPlanPixel(596,241),width:1.55,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗台高度和窗宽待立面核验"},
-  {id:"F1-window-entrance-right",floorId:"F1",kind:"window",center:fromPlanPixel(760,687),width:4.78,height:3.3,sillHeight:0,evidence:"ESTIMATED",note:"入户门右侧通高钢化玻璃下段，从一层地面延伸至二层楼板底；位置与分格按立面模型核验"},
-  {id:"F2-window-entrance-right",floorId:"F2",kind:"window",center:fromPlanPixel(760,687),width:4.78,height:3.0,sillHeight:0,evidence:"ESTIMATED",note:"入户门右侧通高钢化玻璃上段，与一层玻璃连续至二层楼板底；位置与分格按立面模型核验"},
+  {id:"F1-window-entrance-right",floorId:"F1",kind:"curtain",center:fromPlanPixel(760,687),width:4.78,height:3.3,sillHeight:0,evidence:"ESTIMATED",note:"入户门右侧通高钢化玻璃下段，从一层地面延伸至二层楼板底；只挖墙洞，框料与玻璃由 FullHeightGlazing 生成"},
+    {id:"F2-window-entrance-right",floorId:"F2",kind:"curtain",center:fromPlanPixel(760,687),width:4.78,height:3.0,sillHeight:0,evidence:"ESTIMATED",note:"入户门右侧通高钢化玻璃上段，与一层玻璃连续至二层楼板底；只挖墙洞，框料与玻璃由 FullHeightGlazing 生成"},
   {id:"F2-window-north",floorId:"F2",kind:"window",center:fromPlanPixel(815,231),width:1.6,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗型待立面核验"},
   {id:"F3-window-north",floorId:"F3",kind:"window",center:fromPlanPixel(815,241),width:1.6,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗型待立面核验"},
   ];
@@ -389,25 +396,42 @@ export const planOpenings: PlanOpening[] = [
   };
 
   for (const floor of Object.values(floorPlans)) {
-    for (const room of floor.rooms) {
-      if (!HABITABLE.has(room.name)) continue;
-      room.polygon.forEach((a, i) => {
-        const b = room.polygon[(i + 1) % room.polygon.length];
-        if (!isOnOutline(a, b, floor.outline)) return;
-        const len = Math.hypot(b.x - a.x, b.z - a.z);
-        if (len < 1.2) return;
-        const width = Math.min(1.6, Math.max(0.9, len * 0.45));
-        planOpenings.push({
-          id: `${room.id}-window-${i}`,
-          floorId: floor.id,
-          kind: "window",
-          center: {x: (a.x + b.x) / 2, z: (a.z + b.z) / 2},
-          width: Number(width.toFixed(2)),
-          height: 1.5,
-          sillHeight: 0.9,
-          evidence: "DERIVED",
-          note: `${room.name}外窗，按房间外墙段派生（墙段长 ${len.toFixed(2)}m）`,
+      for (const room of floor.rooms) {
+        if (!HABITABLE.has(room.name)) continue;
+        room.polygon.forEach((a, i) => {
+          const b = room.polygon[(i + 1) % room.polygon.length];
+          if (!isOnOutline(a, b, floor.outline)) return;
+          const len = Math.hypot(b.x - a.x, b.z - a.z);
+          if (len < 1.2) return;
+          const width = Math.min(1.6, Math.max(0.9, len * 0.45));
+          const cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2;
+
+          // 通高钢化玻璃已经占据这段墙：不能再往里派生窗（否则玻璃上会"长"出两扇窗）。
+          // 用"沿墙投影 + 垂直距离"判断两个洞口是否落在同一段墙的同一条线上。
+          const dirLen = len || 1;
+          const dx = (b.x - a.x) / dirLen, dz = (b.z - a.z) / dirLen;
+          const clash = planOpenings.some(o => {
+            if (o.floorId !== floor.id || !o.id.includes("window-entrance-right")) return false;
+            const alongA = cx * dx + cz * dz;
+            const alongG = o.center.x * dx + o.center.z * dz;
+            if (Math.abs(alongA - alongG) >= (width + o.width) / 2 + 0.12) return false;
+            // 垂直距离（点到该墙线）
+            const perp = Math.abs((o.center.x - a.x) * -dz + (o.center.z - a.z) * dx);
+            return perp < 0.2;
+          });
+          if (clash) return;
+
+          planOpenings.push({
+            id: `${room.id}-window-${i}`,
+            floorId: floor.id,
+            kind: "window",
+            center: {x: cx, z: cz},
+            width: Number(width.toFixed(2)),
+            height: 1.5,
+            sillHeight: 0.9,
+            evidence: "DERIVED",
+            note: `${room.name}外窗，按房间外墙段派生（墙段长 ${len.toFixed(2)}m）`,
+          });
         });
-      });
+      }
     }
-  }

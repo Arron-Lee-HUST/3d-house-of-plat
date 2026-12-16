@@ -60,7 +60,11 @@ export default function PostFX() {
   useEffect(() => () => composer.dispose(), [composer]);
 
   // priority > 0 表示接管渲染，R3F 不再自动 render
-  useFrame((_, delta) => {
+  useFrame(({gl}, delta) => {
+    // EffectComposer 会重写 gl.info.render，若不关掉 autoReset，
+    // 统计只会剩下最后一个 OutputPass 的全屏四边形（HUD 显示 Draw 1 / Tri 1）。
+    gl.info.autoReset = false;
+    gl.info.reset();
     composer.render(delta);
   }, 1);
 

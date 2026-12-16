@@ -1,7 +1,9 @@
-import {useEffect, useRef, type ComponentRef} from "react";
+import {useEffect, useMemo, useRef, type ComponentRef} from "react";
 import {useFrame, useThree} from "@react-three/fiber";
 import {ContactShadows, Environment, Grid, OrbitControls, PointerLockControls} from "@react-three/drei";
 import * as THREE from "three";
+import {useLoader} from "@react-three/fiber";
+import {HDRLoader} from "three/examples/jsm/loaders/HDRLoader.js";
 import ArchitecturalShell from "./ArchitecturalShell";
 import RoofAssembly from "./RoofAssembly";
 import FacadeDetails from "./FacadeDetails";
@@ -12,8 +14,13 @@ import {getFloorSpec} from "../../data/model-spec";
 import {LEVEL} from "../../data/grid";
 import {sceneChrome} from "../../state/scene-chrome";
 import {renderQuality} from "../../state/render-quality";
+import {fitDistance} from "../../state/camera-fit";
+import {siteSpec} from "../../data/site";
 import PostFX from "./PostFX";
 import {useViewerStore} from "../../state/viewer-store";
+// 环境贴图：压到 512px 并**内联成 data URL**，这样 build 出来的 index.html
+// 双击（file://）也能直接跑 —— file:// 下 fetch 本地 .hdr 会被浏览器拦截。
+import envHdrUrl from "../../assets/env.hdr?url";
 
 export interface PerformanceSnapshot { fps:number; calls:number; triangles:number; geometries:number; textures:number; pixelRatio:number; maxTextureSize:number; webgl2:boolean; }
 interface PreviewProps { onPerformance?:(snapshot:PerformanceSnapshot)=>void }
@@ -38,33 +45,62 @@ function CameraController() {
   const autoRotate = useViewerStore((state) => state.autoRotate);
   const selectedRoomId = useViewerStore((state) => state.selectedRoomId);
   const firstPerson = useViewerStore((state) => state.firstPerson);
-  const {camera} = useThree();
+  const {camera, size} = useThree();
+  const spec = useMemo(() => siteSpec(), []);
 
   useEffect(() => {
     if (!controls.current) return;
     const room = allRooms.find((item) => item.id === selectedRoomId);
     const floor = room ? getFloorSpec(room.floorId) : null;
     const target = room && floor
-      ? new THREE.Vector3(room.center.x, floor.baseElevation + 1.55, room.center.z)
-      : new THREE.Vector3(0, 3.4, 0);
+          ? new THREE.Vector3(room.center.x, floor.baseElevation + 1.55, room.center.z)
+          : new THREE.Vector3(
+              (spec.plot.x0 + spec.plot.x1) / 2,
+              2.4,
+              (spec.plot.z0 + spec.plot.z1) / 2,
+            );
     if (firstPerson) {
       camera.position.copy(target);
       camera.lookAt(target.x, target.y, target.z - 1);
       camera.updateProjectionMatrix();
       return;
     }
-    const offsets = {
-      default: new THREE.Vector3(13, 9, 14),
-      front: new THREE.Vector3(0, 5.5, 18),
-      side: new THREE.Vector3(18, 5.5, 0),
-      top: new THREE.Vector3(0, 22, 0.01),
-    };
-    camera.position.copy(target.clone().add(offsets[preset]));
-    controls.current.target.copy(target);
-    controls.current.update();
-  }, [camera, preset, selectedRoomId, firstPerson]);
+    const dirs = {
+          // 单位方向：按宅基尺寸反算距离，保证整个院落入镜（见 state/camera-fit.ts）
+          default: new THREE.Vector3(0.52, 0.40, 0.76),
+          front: new THREE.Vector3(0, 0.26, 1),
+          side: new THREE.Vector3(1, 0.26, 0),
+          top: new THREE.Vector3(0, 1, 0.002),
+        };
+        const dir = dirs[preset].clone().normalize();
+        const fovDeg = (camera as THREE.PerspectiveCamera).fov ?? 42;
+        const aspect = size.width / Math.max(size.height, 1);
+        const dist = preset === "top"
+          ? fitDistance(spec.plot.x1 - spec.plot.x0, spec.plot.z1 - spec.plot.z0, fovDeg, aspect, 1.1)
+          : fitDistance(spec.plot.x1 - spec.plot.x0, spec.plot.z1 - spec.plot.z0, fovDeg, aspect, 1.05);
+        camera.position.copy(target.clone().add(dir.multiplyScalar(dist)));
+        controls.current.target.copy(target);
+        controls.current.update();
+      }, [camera, preset, selectedRoomId, firstPerson, size]);
 
-  return firstPerson ? <PointerLockControls selector=".canvas-wrap" /> : <OrbitControls ref={controls} makeDefault autoRotate={autoRotate} autoRotateSpeed={0.65} enableDamping dampingFactor={0.08} minDistance={3} maxDistance={48} maxPolarAngle={Math.PI * 0.49} />;
+  return firstPerson ? <PointerLockControls selector=".canvas-wrap" /> : <OrbitControls ref={controls} makeDefault autoRotate={autoRotate} autoRotateSpeed={0.65} enableDamping dampingFactor={0.08} minDistance={3} maxDistance={70} maxPolarAngle={Math.PI * 0.49} />;
+}
+
+/**
+ * 环境光贴图
+ *
+ * 直接用 `<Environment files="...">` 时 drei 会**按扩展名**挑加载器，
+ * 而内联之后的 data URL 没有 `.hdr` 后缀 → 报 "Unrecognized file extension"。
+ * 所以这里自己用 HDRLoader 加载，再把纹理交给 Environment 的 map。
+ * 顺带满足：data URL 不需要任何网络请求，file:// 双击打开也能跑。
+ */
+function EnvironmentMap() {
+  const hdr = useLoader(HDRLoader, envHdrUrl);
+  useMemo(() => {
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    hdr.needsUpdate = true;
+  }, [hdr]);
+  return <Environment map={hdr} environmentIntensity={0.9} background={false} />;
 }
 
 export default function BuildingPreview({onPerformance}:PreviewProps) {
@@ -94,7 +130,7 @@ export default function BuildingPreview({onPerformance}:PreviewProps) {
         shadow-camera-bottom={-quality.shadows.cameraExtent}
         shadow-camera-near={1}
         shadow-camera-far={quality.shadows.cameraExtent * 3} />
-      <Environment files="/hdri/potsdamer_platz_2k.hdr" environmentIntensity={0.9} background={false} />
+      <EnvironmentMap />
       <Site/>
             <group>
               {floors.filter((floor) => floor.id !== "B1").map((floor) => (
@@ -110,7 +146,7 @@ export default function BuildingPreview({onPerformance}:PreviewProps) {
             {chrome.grid && <Grid position={[0, LEVEL.grade + 0.06, 0]} args={[50, 50]} cellSize={1} cellThickness={0.5} cellColor="#aeb8c0" sectionSize={5} sectionColor="#87949f" fadeDistance={55} infiniteGrid />}
                         <ContactShadows position={[0, LEVEL.grade + 0.02, 0]} opacity={quality.contact.opacity} scale={quality.shadows.cameraExtent * 2} blur={quality.contact.blur} far={quality.contact.far} />
                               <CameraController />
-                              <PostFX/>
+                                    {!location.search.includes("nofx") && <PostFX/>}
     </>
   );
 }
