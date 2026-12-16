@@ -1,8 +1,8 @@
 import {useEffect, useMemo, useRef} from "react";
 import * as THREE from "three";
-import {surfaceTexture} from "./surface-textures";
+import {surfaceTexture, surfaceNormal} from "./surface-textures";
 import {cachedWorldUVBox} from "./geometry";
-import {siteSpec, GRADE, YARD_WALL, type Rect, type WallRun} from "../../data/site";
+import {siteSpec, GRADE, YARD_WALL, type Rect, type WallRun, type SiteSpec} from "../../data/site";
 
 const GRASS = "#7f9668";
 const GROUND_FAR = "#8d9c86";
@@ -31,7 +31,7 @@ function SkyDome() {
 /** 水平铺装/草地：给一个矩形铺面，贴世界空间 UV */
 function Slab({rect, y, color, texture, roughness = 0.95, name}: {
   rect: Rect; y: number; color: string;
-  texture?: "grass" | "stone" | "wood" | "plaster" | "concrete";
+  texture?: "grass" | "stone" | "wood" | "plaster" | "concrete" | "timber" | "foliage" | "flower" | "bark" | "roof";
   roughness?: number; name: string;
 }) {
   const w = rect.x1 - rect.x0, d = rect.z1 - rect.z0;
@@ -44,9 +44,11 @@ function Slab({rect, y, color, texture, roughness = 0.95, name}: {
     return g;
   }, [w, d]);
   const tex = texture ? surfaceTexture(texture) : null;
+  const nrm = texture ? surfaceNormal(texture, 1.6) : null;
   return <mesh geometry={geo} position={[(rect.x0 + rect.x1) / 2, y, (rect.z0 + rect.z1) / 2]}
     rotation={[-Math.PI / 2, 0, 0]} receiveShadow name={name}>
-    <meshStandardMaterial color={color} map={tex} bumpMap={tex} bumpScale={0.012} roughness={roughness}/>
+    <meshStandardMaterial color={color} map={tex} bumpMap={tex} bumpScale={0.012}
+      normalMap={nrm ?? undefined} normalScale={new THREE.Vector2(0.7, 0.7)} roughness={roughness}/>
   </mesh>;
 }
 
@@ -107,6 +109,7 @@ function Vegetation() {
   const trunkRef = useRef<THREE.InstancedMesh>(null);
   const canopyRef = useRef<THREE.InstancedMesh>(null);
   const shrubRef = useRef<THREE.InstancedMesh>(null);
+  const flowerRef = useRef<THREE.InstancedMesh>(null);
 
   useEffect(() => {
     const dummy = new THREE.Object3D();
@@ -136,24 +139,112 @@ function Vegetation() {
       x: s.x, z: s.z, y: GRADE + s.r * 0.85,
       scale: [s.r, s.r * 0.95, s.r] as [number, number, number],
     })));
+    set(flowerRef.current, spec.flowers.map(f => ({
+      x: f.x, z: f.z, y: GRADE + f.r * 0.55,
+      scale: [f.r, f.r * 0.62, f.r] as [number, number, number],
+    })));
   }, [spec]);
 
   return <group name="SITE_VEGETATION">
+    {/* 树干：树皮 albedo + normal */}
     <instancedMesh ref={trunkRef} args={[undefined, undefined, Math.max(1, spec.trees.length)]}
       castShadow name="TREE_TRUNKS">
-      <cylinderGeometry args={[1, 1.35, 1, 6]}/>
-      <meshStandardMaterial color="#5b4632" roughness={0.95}/>
+      <cylinderGeometry args={[1, 1.35, 1, 7]}/>
+      <meshStandardMaterial color="#8a7358" map={surfaceTexture("bark")}
+        normalMap={surfaceNormal("bark", 2.6)} normalScale={new THREE.Vector2(1.1, 1.1)} roughness={0.94}/>
     </instancedMesh>
+    {/* 树冠：叶片 albedo + normal */}
     <instancedMesh ref={canopyRef} args={[undefined, undefined, Math.max(1, spec.trees.length)]}
       castShadow receiveShadow name="TREE_CANOPIES">
       <icosahedronGeometry args={[1, 1]}/>
-      <meshStandardMaterial color="#5f7d4c" roughness={0.92} flatShading/>
+      <meshStandardMaterial color="#7d9c62" map={surfaceTexture("foliage")}
+        normalMap={surfaceNormal("foliage", 2.2)} normalScale={new THREE.Vector2(1.3, 1.3)}
+        roughness={0.9} flatShading/>
     </instancedMesh>
+    {/* 灌木：复用叶片贴图，压低饱和度 */}
     <instancedMesh ref={shrubRef} args={[undefined, undefined, Math.max(1, spec.shrubs.length)]}
       castShadow receiveShadow name="SHRUBS">
-      <icosahedronGeometry args={[1, 1]}/>
-      <meshStandardMaterial color="#6d8a55" roughness={0.9} flatShading/>
+      <icosahedronGeometry args={[1, 2]}/>
+      <meshStandardMaterial color="#6f8c55" map={surfaceTexture("foliage")}
+        normalMap={surfaceNormal("foliage", 1.6)} roughness={0.92}/>
     </instancedMesh>
+    {/* 花丛：花瓣 albedo + normal */}
+    <instancedMesh ref={flowerRef} args={[undefined, undefined, Math.max(1, spec.flowers.length)]}
+      castShadow receiveShadow name="FLOWER_CLUMPS">
+      <icosahedronGeometry args={[1, 1]}/>
+      <meshStandardMaterial color="#dfa6ad" map={surfaceTexture("flower")}
+        normalMap={surfaceNormal("flower", 1.8)} roughness={0.85} flatShading/>
+    </instancedMesh>
+  </group>;
+}
+
+/**
+ * 六角亭（亭台）
+ *
+ * 石台基 + 六根方柱 + 六角攒尖顶（瓦面）+ 坐凳栏杆，材质全部走贴图层。
+ * 位置由 siteSpec().pavilion 给出（前院西侧，避开通道与木平台）。
+ */
+function PavilionHouse({spec}: {spec: SiteSpec}) {
+  const p = spec.pavilion;
+  const r = p.radius;
+  const ringY = GRADE;
+  const columns = useMemo(() => Array.from({length: p.sides}, (_, i) => {
+    const a = (i / p.sides) * Math.PI * 2 + Math.PI / p.sides;
+    return {a, x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r};
+  }), [p]);
+
+  return <group name="SITE_PAVILION">
+    {/* 台基（比柱中线外扩 0.45m，高 150mm） */}
+    <mesh position={[p.x, ringY + 0.075, p.z]} castShadow receiveShadow>
+      <cylinderGeometry args={[r + 0.45, r + 0.45, 0.15, p.sides]}/>
+      <meshStandardMaterial color="#c6bda9" map={surfaceTexture("stone")}
+        normalMap={surfaceNormal("stone", 1.4)} roughness={0.9}/>
+    </mesh>
+
+    {/* 六根柱 */}
+    {columns.map((c, i) => <mesh key={"col" + i} position={[c.x, ringY + 0.15 + p.columnHeight / 2, c.z]}
+      castShadow receiveShadow>
+      <boxGeometry args={[0.20, p.columnHeight, 0.20]}/>
+      <meshStandardMaterial color="#7b5c3f" map={surfaceTexture("timber")}
+        normalMap={surfaceNormal("timber", 1.6)} roughness={0.82}/>
+    </mesh>)}
+
+    {/* 坐凳栏杆：柱间除入口一侧（第 0、1 柱之间留口） */}
+    {columns.map((c, i) => {
+      const n = columns[(i + 1) % columns.length];
+      if (i === 0) return null;                      // 入口开敞
+      const mx = (c.x + n.x) / 2, mz = (c.z + n.z) / 2;
+      const len = Math.hypot(n.x - c.x, n.z - c.z);
+      const ang = -Math.atan2(n.z - c.z, n.x - c.x);
+      return <group key={"rail" + i}>
+        <mesh position={[mx, ringY + 0.60, mz]} rotation={[0, ang, 0]} castShadow>
+          <boxGeometry args={[len, 0.09, 0.30]}/>
+          <meshStandardMaterial color="#8a6a45" map={surfaceTexture("timber")} roughness={0.85}/>
+        </mesh>
+        <mesh position={[mx, ringY + 0.32, mz]} rotation={[0, ang, 0]}>
+          <boxGeometry args={[len, 0.06, 0.22]}/>
+          <meshStandardMaterial color="#7b5c3f" roughness={0.88}/>
+        </mesh>
+      </group>;
+    })}
+
+    {/* 檐口枋 + 六角攒尖瓦顶 */}
+    <mesh position={[p.x, ringY + 0.15 + p.columnHeight + 0.10, p.z]} castShadow>
+      <cylinderGeometry args={[r + 0.30, r + 0.30, 0.20, p.sides]}/>
+      <meshStandardMaterial color="#6b543f" map={surfaceTexture("timber")} roughness={0.85}/>
+    </mesh>
+    <mesh position={[p.x, ringY + 0.15 + p.columnHeight + 0.20 + p.roofRise / 2, p.z]}
+      castShadow receiveShadow name="PAVILION_ROOF">
+      <coneGeometry args={[r + 0.62, p.roofRise, p.sides, 1]}/>
+      <meshStandardMaterial color="#5c4a42" map={surfaceTexture("roof")}
+        normalMap={surfaceNormal("roof", 2.0)} normalScale={new THREE.Vector2(1.2, 1.2)}
+        roughness={0.9} side={THREE.DoubleSide}/>
+    </mesh>
+    {/* 宝顶 */}
+    <mesh position={[p.x, ringY + 0.15 + p.columnHeight + 0.20 + p.roofRise + 0.12, p.z]} castShadow>
+      <sphereGeometry args={[0.16, 12, 10]}/>
+      <meshStandardMaterial color="#8c7a4e" metalness={0.55} roughness={0.42}/>
+    </mesh>
   </group>;
 }
 
@@ -197,7 +288,7 @@ export default function Site({visible = true}: {visible?: boolean}) {
     <Slab rect={spec.paving.apron} y={GRADE + 0.035} color={PAVING} texture="stone" name="SITE_ENTRY_APRON"/>
 
     {/* 木平台 */}
-    <Slab rect={spec.deck} y={GRADE + 0.16} color={DECK_WOOD} texture="wood" name="SITE_TIMBER_DECK"/>
+    <Slab rect={spec.deck} y={GRADE + 0.16} color={DECK_WOOD} texture="timber" name="SITE_TIMBER_DECK"/>
     {/* 平台侧板：让 160mm 的高差看得出来 */}
     {([[spec.deck.x0, spec.deck.z0, spec.deck.x1, spec.deck.z0],
        [spec.deck.x0, spec.deck.z1, spec.deck.x1, spec.deck.z1],
@@ -217,6 +308,7 @@ export default function Site({visible = true}: {visible?: boolean}) {
     <GatePiers x={spec.gate.x} z={spec.gate.z} width={spec.gate.width} pier={spec.gate.pier}/>
 
     <Vegetation/>
+    <PavilionHouse spec={spec}/>
     <Lamps positions={spec.lamps}/>
   </group>;
 }
