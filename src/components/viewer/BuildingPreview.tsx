@@ -1,14 +1,18 @@
-import {useEffect, useRef} from "react";
+import {useEffect, useRef, type ComponentRef} from "react";
 import {useFrame, useThree} from "@react-three/fiber";
 import {ContactShadows, Environment, Grid, OrbitControls, PointerLockControls} from "@react-three/drei";
 import * as THREE from "three";
-import type {OrbitControls as OrbitControlsImpl} from "three-stdlib";
 import ArchitecturalShell from "./ArchitecturalShell";
 import RoofAssembly from "./RoofAssembly";
 import FacadeDetails from "./FacadeDetails";
+import Site from "./Site";
 import {floors} from "../../data/building";
 import {allRooms} from "../../data/floor-plans";
 import {getFloorSpec} from "../../data/model-spec";
+import {LEVEL} from "../../data/grid";
+import {sceneChrome} from "../../state/scene-chrome";
+import {renderQuality} from "../../state/render-quality";
+import PostFX from "./PostFX";
 import {useViewerStore} from "../../state/viewer-store";
 
 export interface PerformanceSnapshot { fps:number; calls:number; triangles:number; geometries:number; textures:number; pixelRatio:number; maxTextureSize:number; webgl2:boolean; }
@@ -29,7 +33,7 @@ function PerformanceProbe({onPerformance}:{onPerformance?:(snapshot:PerformanceS
 }
 
 function CameraController() {
-  const controls = useRef<OrbitControlsImpl>(null);
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const preset = useViewerStore((state) => state.cameraPreset);
   const autoRotate = useViewerStore((state) => state.autoRotate);
   const selectedRoomId = useViewerStore((state) => state.selectedRoomId);
@@ -70,17 +74,30 @@ export default function BuildingPreview({onPerformance}:PreviewProps) {
   const cutaway = useViewerStore((state) => state.cutaway);
   const selectedRoomId = useViewerStore((state) => state.selectedRoomId);
   const selectRoom = useViewerStore((state) => state.selectRoom);
+    const chrome = sceneChrome(useViewerStore((state) => state.presentation));
+    const quality = renderQuality(useViewerStore((state) => state.presentation));
 
-  return (
-    <>
-      <color attach="background" args={["#e9edf0"]} />
-      <fog attach="fog" args={["#e9edf0", 30, 75]} />
-      <hemisphereLight args={["#dce9f2", "#786b5e", 0.72]} />
-      <PerformanceProbe onPerformance={onPerformance}/>
-      <directionalLight position={[12, 20, 14]} intensity={1.25} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.00015} />
+    return (
+      <>
+        <color attach="background" args={["#e9edf0"]} />
+              <fog attach="fog" args={["#dfe7ea", 60, 150]} />
+              <hemisphereLight args={["#dce9f2", "#786b5e", 0.72]} />
+        <PerformanceProbe onPerformance={chrome.perfSampling ? onPerformance : () => {}}/>
+      <directionalLight position={[12, 20, 14]} intensity={1.25} castShadow
+        shadow-mapSize={[quality.shadows.mapSize, quality.shadows.mapSize]}
+        shadow-bias={quality.shadows.bias}
+        shadow-normalBias={quality.shadows.normalBias}
+        shadow-radius={quality.shadows.radius}
+        shadow-camera-left={-quality.shadows.cameraExtent}
+        shadow-camera-right={quality.shadows.cameraExtent}
+        shadow-camera-top={quality.shadows.cameraExtent}
+        shadow-camera-bottom={-quality.shadows.cameraExtent}
+        shadow-camera-near={1}
+        shadow-camera-far={quality.shadows.cameraExtent * 3} />
       <Environment files="/hdri/potsdamer_platz_2k.hdr" environmentIntensity={0.9} background={false} />
-      <group>
-        {floors.filter((floor) => floor.id !== "B1").map((floor) => (
+      <Site/>
+            <group>
+              {floors.filter((floor) => floor.id !== "B1").map((floor) => (
           <ArchitecturalShell key={floor.id} floorId={floor.id}
             visible={visible[floor.id]} exploded={exploded} cutaway={cutaway}
             selectedRoomId={selectedRoomId}
@@ -89,13 +106,11 @@ export default function BuildingPreview({onPerformance}:PreviewProps) {
         <RoofAssembly visible={roofVisible} exploded={exploded} />
         <FacadeDetails visible={visible.F1 && visible.F2 && visible.F3} exploded={exploded} />
       </group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.22, 0]} receiveShadow>
-        <planeGeometry args={[100, 100]} />
-        <meshStandardMaterial color="#dce2df" roughness={1} />
-      </mesh>
-      <Grid position={[0, -0.205, 0]} args={[50, 50]} cellSize={1} cellThickness={0.5} cellColor="#aeb8c0" sectionSize={5} sectionColor="#87949f" fadeDistance={55} infiniteGrid />
-      <ContactShadows position={[0, -0.2, 0]} opacity={0.22} scale={32} blur={2.5} far={14} />
-      <CameraController />
+      {/* 地面由 Site 组件生成（草地 + 铺装），此处不再画纯色平面 */}
+            {chrome.grid && <Grid position={[0, LEVEL.grade + 0.06, 0]} args={[50, 50]} cellSize={1} cellThickness={0.5} cellColor="#aeb8c0" sectionSize={5} sectionColor="#87949f" fadeDistance={55} infiniteGrid />}
+                        <ContactShadows position={[0, LEVEL.grade + 0.02, 0]} opacity={quality.contact.opacity} scale={quality.shadows.cameraExtent * 2} blur={quality.contact.blur} far={quality.contact.far} />
+                              <CameraController />
+                              <PostFX/>
     </>
   );
 }

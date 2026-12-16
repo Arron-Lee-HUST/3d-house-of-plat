@@ -1,4 +1,9 @@
 import type {FloorId} from "../state/viewer-store";
+import {CLEAR_HEIGHT} from "./grid";
+
+/** 内隔墙做到上层楼板底，避免墙顶与楼板之间出现漏光缝 */
+export const clearHeight = (floorId: FloorId): number =>
+  CLEAR_HEIGHT[floorId as keyof typeof CLEAR_HEIGHT] ?? CLEAR_HEIGHT.F1;
 
 export type GeometryEvidence = "DRAWING" | "DERIVED" | "ESTIMATED";
 export interface PlanPoint { x: number; z: number }
@@ -116,6 +121,31 @@ export const floorPlans: Record<FloorId, FloorPlanGeometry> = {
   },
 };
 
+/**
+ * 楼层对齐（P0-1 第一步）
+ *
+ * 提取复核结论：F1 / F2 / F3 在图纸上**外轮廓完全一致**（矢量提取三层均为
+ * x 0.80..11.10、z 1.80..13.60）。但描摹结果是三层各自偏移：
+ *   F1 x −4.35..7.32 / z −0.06..13.14（含入口门廊外凸至 13.14，宽 3.81）
+ *   F2 x −4.44..7.41 / z −0.37..11.65  → 比 F1/F3 北移 0.31m、西移 0.09m
+ *   F3 x −4.35..7.32 / z −0.06..11.77
+ * 后果是立面在楼层交接处出现 0.3m 的错台。
+ *
+ * 这里以 F1/F3 的共同边界为基准，把 F2 整体平移对齐（不改变楼层内部关系，
+ * 不臆造尺寸）。绝对尺寸的彻底重建属后续 P0-1 第二步。
+ */
+export const ALIGN_OFFSET: Partial<Record<FloorId, {x: number; z: number}>> = {
+  F2: {x: 0.09, z: 0.31},
+};
+
+for (const [floorId, delta] of Object.entries(ALIGN_OFFSET) as [FloorId, {x: number; z: number}][]) {
+  const plan = floorPlans[floorId];
+  if (!plan || !delta) continue;
+  const shift = (p: PlanPoint) => ({x: p.x + delta.x, z: p.z + delta.z});
+  plan.outline = plan.outline.map(shift);
+  plan.rooms = plan.rooms.map((room) => ({...room, polygon: room.polygon.map(shift), center: shift(room.center)}));
+}
+
 export const allRooms = Object.values(floorPlans).flatMap((floor) => floor.rooms);
 
 export interface InteriorWallSegment {
@@ -213,7 +243,7 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
       const key=[p1,p2].sort().join("|");
       if(seen.has(key)) return;
       seen.add(key);
-      result.push({id:`${floor.id}-partition-${result.length}`,floorId:floor.id,start,end,thickness:0.12,height:2.6,evidence:"ESTIMATED"});
+      result.push({id:`${floor.id}-partition-${result.length}`,floorId:floor.id,start,end,thickness:0.12,height:clearHeight(floor.id),evidence:"ESTIMATED"});
     });
   });
   if(floor.id==="F1") {
@@ -227,8 +257,8 @@ export const interiorWallSegments: InteriorWallSegment[] = Object.values(floorPl
       const openingEnd = fromPlanPixel(x,openingEndY);
       const wallEnd = fromPlanPixel(x,630);
       result.push(
-        {id:`F1-foyer-${id}-wall-a`,floorId:"F1",start:wallStart,end:openingStart,thickness:0.12,height:2.6,evidence:"ESTIMATED"},
-        {id:`F1-foyer-${id}-wall-b`,floorId:"F1",start:openingEnd,end:wallEnd,thickness:0.12,height:2.6,evidence:"ESTIMATED"},
+        {id:`F1-foyer-${id}-wall-a`,floorId:"F1",start:wallStart,end:openingStart,thickness:0.12,height:clearHeight(floor.id),evidence:"ESTIMATED"},
+        {id:`F1-foyer-${id}-wall-b`,floorId:"F1",start:openingEnd,end:wallEnd,thickness:0.12,height:clearHeight(floor.id),evidence:"ESTIMATED"},
       );
     }
   }
@@ -286,4 +316,98 @@ export const planOpenings: PlanOpening[] = [
   {id:"F2-window-entrance-right",floorId:"F2",kind:"window",center:fromPlanPixel(760,687),width:4.78,height:3.0,sillHeight:0,evidence:"ESTIMATED",note:"入户门右侧通高钢化玻璃上段，与一层玻璃连续至二层楼板底；位置与分格按立面模型核验"},
   {id:"F2-window-north",floorId:"F2",kind:"window",center:fromPlanPixel(815,231),width:1.6,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗型待立面核验"},
   {id:"F3-window-north",floorId:"F3",kind:"window",center:fromPlanPixel(815,241),width:1.6,height:1.2,sillHeight:0.9,evidence:"ESTIMATED",note:"北侧窗，窗型待立面核验"},
-];
+  ];
+
+  export const ENTRANCE_GLAZING: {x: number; z: number; width: number} = (() => {
+    const outline = floorPlans.F1.outline;
+    const n = outline.length;
+    // 只看**水平边**（两端 z 相同）：门廊的侧边也有 z=13.14，若一并参与最大 z 判定，
+    // 会把门廊前沿误当成主南墙，玻璃就落到墙外 1.37m 去。
+    const horiz = outline.map((a, i) => ({a, b: outline[(i + 1) % n], i}))
+      .filter(({a, b}) => Math.abs(a.z - b.z) < 0.02);
+    const porchFront = horiz.reduce((m, e) => (e.a.z > m.a.z ? e : m), horiz[0]);
+    const mainZ = horiz
+      .filter(e => e.i !== porchFront.i)
+      .reduce((z, e) => Math.max(z, e.a.z), -Infinity);
+
+    const living = floorPlans.F1.rooms.find(r => r.name === "客厅");
+    const lx = living ? (Math.min(...living.polygon.map(p => p.x)) + Math.max(...living.polygon.map(p => p.x))) / 2 : 5.0;
+
+    let best = {x: lx, z: mainZ, width: 2.6};
+    for (const {a, b, i} of horiz) {
+      if (i === porchFront.i) continue;
+      if (Math.abs(a.z - mainZ) > 0.02) continue;
+      const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x);
+      const len = x1 - x0;
+      if (len < 1.2) continue;
+      if (lx < x0 - 0.01 || lx > x1 + 0.01) continue;
+      best = {x: (x0 + x1) / 2, z: mainZ, width: Number(Math.min(4.78, len - 0.5).toFixed(2))};
+      break;
+    }
+    return best;
+  })();
+
+  /**
+   * 入户右侧通高玻璃的洞口：原来这两条记录用的是手填像素坐标，实际落在轮廓外 1.77m
+   * （也就是审计里"最远悬空构件"的来历）。现在锚定到**主南墙上与客厅重叠的那一段**，
+   * 宽度受该段墙长约束 —— 墙上真挖洞，立面的通高玻璃与它共用同一份数据。
+   */
+  for (const o of planOpenings) {
+    if (!o.id.includes("window-entrance-right")) continue;
+    o.center = {x: ENTRANCE_GLAZING.x, z: ENTRANCE_GLAZING.z};
+    o.width = ENTRANCE_GLAZING.width;
+  }
+
+  // 门窗洞口与所在楼层同步平移（F2 对齐，见 ALIGN_OFFSET）
+    for (const opening of planOpenings) {
+      const delta = ALIGN_OFFSET[opening.floorId];
+      if (!delta) continue;
+      opening.center = {x: opening.center.x + delta.x, z: opening.center.z + delta.z};
+    }
+
+  /**
+   * 由"房间 + 外墙"派生出窗洞（P0-2）
+   *
+   * 现状问题：立面画了 48 樘装饰窗，而真实墙洞只有 5 处 —— 内外两套系统互不相干，
+   * 于是从室外看到的窗全是"贴上去的假窗"，且 30 樘悬在建筑外、18 樘被实心墙挡住。
+   *
+   * 这里建立**唯一洞口清单**：可居住房间的每一段外墙都开一樘窗，宽度按该段墙长
+   * 取 min(1.6, 0.45×墙长) 且不小于 0.9m，窗台 0.9、窗高 1.5。墙上真正挖洞，
+   * 立面上的窗套/窗台/玻璃都由同一份清单生成，内外必然一致。
+   *
+   * 证据等级 DERIVED（依平面关系推导），立面逐跨核定后可逐条替换为 DRAWING。
+   */
+  const HABITABLE = new Set(["卧室", "客厅", "餐厅", "茶室", "书房", "厨房"]);
+  const isOnOutline = (a: PlanPoint, b: PlanPoint, outline: PlanPoint[]) => {
+    const mid = {x: (a.x + b.x) / 2, z: (a.z + b.z) / 2};
+    return outline.some((p, i) => {
+      const q = outline[(i + 1) % outline.length];
+      return pointSegmentDistance(a, p, q) < 0.05
+        && pointSegmentDistance(b, p, q) < 0.05
+        && pointSegmentDistance(mid, p, q) < 0.04;
+    });
+  };
+
+  for (const floor of Object.values(floorPlans)) {
+    for (const room of floor.rooms) {
+      if (!HABITABLE.has(room.name)) continue;
+      room.polygon.forEach((a, i) => {
+        const b = room.polygon[(i + 1) % room.polygon.length];
+        if (!isOnOutline(a, b, floor.outline)) return;
+        const len = Math.hypot(b.x - a.x, b.z - a.z);
+        if (len < 1.2) return;
+        const width = Math.min(1.6, Math.max(0.9, len * 0.45));
+        planOpenings.push({
+          id: `${room.id}-window-${i}`,
+          floorId: floor.id,
+          kind: "window",
+          center: {x: (a.x + b.x) / 2, z: (a.z + b.z) / 2},
+          width: Number(width.toFixed(2)),
+          height: 1.5,
+          sillHeight: 0.9,
+          evidence: "DERIVED",
+          note: `${room.name}外窗，按房间外墙段派生（墙段长 ${len.toFixed(2)}m）`,
+        });
+      });
+    }
+  }

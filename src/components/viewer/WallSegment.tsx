@@ -1,5 +1,6 @@
 import type {PlanOpening, PlanPoint} from "../../data/floor-plans";
 import {surfaceTexture} from "./surface-textures";
+import {cachedWorldUVBox} from "./geometry";
 
 interface Props {
   id: string;
@@ -41,10 +42,10 @@ export default function WallSegment({id,start,end,height,thickness,openings,colo
   if(cursor<length-0.01) pieces.push({key:id+"-end",from:cursor,to:length,bottom:0,top:height});
   return (
     <group position={midpoint} rotation={[0,angle,0]} name={id}>
-      {pieces.map((piece)=><mesh key={piece.key} position={[(piece.from+piece.to)/2-length/2,(piece.bottom+piece.top)/2,0]} castShadow receiveShadow>
-        <boxGeometry args={[piece.to-piece.from,piece.top-piece.bottom,thickness]}/>
-        <meshStandardMaterial color={color} map={surfaceTexture("plaster")} bumpMap={surfaceTexture("plaster")} bumpScale={0.012} roughness={0.92} transparent={cutaway} opacity={cutaway?0.3:1} depthWrite={!cutaway}/>
-      </mesh>)}
+      {pieces.map((piece)=><mesh key={piece.key} position={[(piece.from+piece.to)/2-length/2,(piece.bottom+piece.top)/2,0]} castShadow receiveShadow
+              geometry={cachedWorldUVBox(piece.to-piece.from,piece.top-piece.bottom,thickness)}>
+              <meshStandardMaterial color={color} map={surfaceTexture("plaster")} bumpMap={surfaceTexture("plaster")} bumpScale={0.012} roughness={0.92} transparent={cutaway} opacity={cutaway?0.3:1} depthWrite={!cutaway}/>
+            </mesh>)}
       {attached.filter((opening)=>opening.kind==="window").map((opening)=>(
         <group key={opening.id} position={[opening.t-length/2,opening.sillHeight+opening.height/2,0]}>
           <mesh><boxGeometry args={[opening.width*0.94,opening.height*0.92,0.035]}/><meshPhysicalMaterial color="#8db9c5" roughness={0.22} metalness={0.08} transparent opacity={cutaway?0.16:0.48}/></mesh>

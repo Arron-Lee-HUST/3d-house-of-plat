@@ -6,6 +6,7 @@ import BuildingPreview, {type PerformanceSnapshot} from "./components/viewer/Bui
 import {floors} from "./data/building";
 import {allRooms, floorPlans} from "./data/floor-plans";
 import {useViewerStore,type CameraPreset,type FloorId} from "./state/viewer-store";
+import {sceneChrome} from "./state/scene-chrome";
 
 const presets:{id:CameraPreset;label:string}[]=[{id:"default",label:"默认"},{id:"front",label:"正面"},{id:"side",label:"侧面"},{id:"top",label:"俯视"}];
 const roomArea=(points:{x:number;z:number}[])=>Math.abs(points.reduce((sum,p,i)=>{const n=points[(i+1)%points.length];return sum+p.x*n.z-n.x*p.z;},0))/2;
@@ -29,6 +30,9 @@ export default function App(){
  const selectedRoomId=useViewerStore(s=>s.selectedRoomId);
  const firstPerson=useViewerStore(s=>s.firstPerson);
  const toggleFirstPerson=useViewerStore(s=>s.toggleFirstPerson);
+ const togglePresentation=useViewerStore(s=>s.togglePresentation);
+ const presentation=useViewerStore(s=>s.presentation);
+ const chrome=sceneChrome(presentation);
  const selectRoom=useViewerStore(s=>s.selectRoom);
  const selectedRoom=allRooms.find(r=>r.id===selectedRoomId);
  return <main className="app-shell">
@@ -47,9 +51,9 @@ export default function App(){
    </aside>
    <section className="viewer-area">
     <div className="viewer-toolbar"><div className="toolbar-group">{presets.map(p=><button key={p.id} className="tool-button" onClick={()=>setCameraPreset(p.id)}>{p.id==="default"?<View size={15}/>:<Camera size={15} />}{p.label}</button>)}</div>
-     <div className="toolbar-group"><button className={"tool-button "+(firstPerson?"active":"")} disabled={!selectedRoom} onClick={toggleFirstPerson}><Eye size={15}/>{firstPerson?"退出室内视角":"进入室内视角"}</button><button className={"tool-button "+(autoRotate?"active":"")} onClick={toggleAutoRotate}><RotateCcw size={15}/>自动环绕</button><button className={"tool-button "+(exploded?"active":"")} onClick={toggleExploded}><Layers3 size={15}/>楼层拆解</button><button className={"tool-button "+(cutaway?"active":"")} onClick={toggleCutaway}><Maximize2 size={15}/>剖切观察</button></div>
+     <div className="toolbar-group"><button className={"tool-button "+(firstPerson?"active":"")} disabled={!selectedRoom} onClick={toggleFirstPerson}><Eye size={15}/>{firstPerson?"退出室内视角":"进入室内视角"}</button><button className={"tool-button "+(autoRotate?"active":"")} onClick={toggleAutoRotate}><RotateCcw size={15}/>自动环绕</button><button className={"tool-button "+(exploded?"active":"")} onClick={toggleExploded}><Layers3 size={15}/>楼层拆解</button><button className={"tool-button "+(cutaway?"active":"")} onClick={toggleCutaway}><Maximize2 size={15}/>剖切观察</button><button className={"tool-button "+(presentation?"active":"")} onClick={togglePresentation} title="隐藏网格/房间色块/3D 标签/参考面，切换到对标效果图的取景"><Eye size={15}/>{presentation?"退出演示":"演示模式"}</button></div>
     </div>
-    <div className="canvas-wrap"><Canvas shadows gl={{toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} fallback={<div className="webgl-fallback">当前浏览器无法创建 WebGL 场景，请启用硬件加速或更换现代浏览器。</div>} camera={{position:[13,11,15],fov:42}} dpr={[1,1.5]}><BuildingPreview onPerformance={setPerfStats}/></Canvas><div className="canvas-label"><span className="live-dot"/>3D 场景预览</div>{perfStats&&<div className="perf-monitor">FPS {perfStats.fps} · Draw {perfStats.calls} · Tri {perfStats.triangles.toLocaleString()}<br/>Geo {perfStats.geometries} · Tex {perfStats.textures} · DPR {perfStats.pixelRatio.toFixed(2)} · {perfStats.webgl2?"WebGL2":"WebGL1"}<br/>Max texture {perfStats.maxTextureSize}px</div>}<div className="canvas-hint">左键旋转 · 滚轮缩放 · 右键平移</div><div className="model-warning">ROOM PLAN · 首轮房间分区</div></div>
+    <div className="canvas-wrap"><Canvas shadows gl={{toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.0}} fallback={<div className="webgl-fallback">当前浏览器无法创建 WebGL 场景，请启用硬件加速或更换现代浏览器。</div>} camera={{position:[13,11,15],fov:chrome.fov}} dpr={[1,chrome.dpr]}><BuildingPreview onPerformance={setPerfStats}/></Canvas>{chrome.hud&&<><div className="canvas-label"><span className="live-dot"/>3D 场景预览</div>{perfStats&&<div className="perf-monitor">FPS {perfStats.fps} · Draw {perfStats.calls} · Tri {perfStats.triangles.toLocaleString()}<br/>Geo {perfStats.geometries} · Tex {perfStats.textures} · DPR {perfStats.pixelRatio.toFixed(2)} · {perfStats.webgl2?"WebGL2":"WebGL1"}<br/>Max texture {perfStats.maxTextureSize}px</div>}<div className="canvas-hint">左键旋转 · 滚轮缩放 · 右键平移</div><div className="model-warning">ROOM PLAN · 首轮房间分区</div></>}</div>
     <div className="viewer-footer"><span><Sun size={14}/>Balanced 渲染策略</span><span>单位：m</span><span>楼层：F1 / F2 / F3</span></div>
    </section>
    <aside className="details-panel">

@@ -9,7 +9,8 @@ interface ViewerState {
  cutaway:boolean;
  cameraPreset:CameraPreset;
  selectedRoomId:string|null;
- firstPerson:boolean;
+  firstPerson:boolean;
+  presentation:boolean;
  setFloorVisible:(floor:FloorId,visible:boolean)=>void;
  setRoofVisible:(visible:boolean)=>void;
  toggleExploded:()=>void;
@@ -19,10 +20,11 @@ interface ViewerState {
  showAllFloors:()=>void;
  selectRoom:(roomId:string|null,floor?:FloorId)=>void;
  toggleFirstPerson:()=>void;
-}
+  togglePresentation:()=>void;
+ }
 const allVisible=():Record<FloorId,boolean>=>({B1:false,F1:true,F2:true,F3:true});
 export const useViewerStore=create<ViewerState>((set)=>({
- visibleFloors:allVisible(),roofVisible:true,exploded:false,autoRotate:false,cutaway:false,cameraPreset:"default",selectedRoomId:null,firstPerson:false,
+ visibleFloors:allVisible(),roofVisible:true,exploded:false,autoRotate:false,cutaway:false,cameraPreset:"default",selectedRoomId:null,firstPerson:false,presentation:false,
  setFloorVisible:(floor,visible)=>set(s=>({visibleFloors:{...s.visibleFloors,[floor]:visible},...(floor==="F3"&&visible?{roofVisible:false}:{})})),
  setRoofVisible:(roofVisible)=>set({roofVisible}),
  toggleExploded:()=>set(s=>({exploded:!s.exploded})),
@@ -32,4 +34,5 @@ export const useViewerStore=create<ViewerState>((set)=>({
  showAllFloors:()=>set({visibleFloors:allVisible(),roofVisible:true,exploded:false}),
  selectRoom:(selectedRoomId,floor)=>set(s=>({selectedRoomId,visibleFloors:floor?{...s.visibleFloors,[floor]:true}:s.visibleFloors,...(floor==="F3"?{roofVisible:false}:{})})),
  toggleFirstPerson:()=>set(s=>({firstPerson:!s.firstPerson})),
-}));
+  togglePresentation:()=>set(s=>({presentation:!s.presentation})),
+ }));

@@ -9,6 +9,7 @@
 ## 文档
 
 - [需求与验收标准](docs/REQUIREMENTS.md)
+- [外立面与室内写实度优化方案](docs/REALISM_UPGRADE_PLAN.md)
 - [技术架构](docs/ARCHITECTURE.md)
 - [建模指南](docs/MODELING_GUIDE.md)
 - [交互设计](docs/INTERACTION_DESIGN.md)
